@@ -10,7 +10,6 @@ public enum RowClearIconStyle {
 }
 
 public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
-    @Environment(\.elevation) private var elevation: Elevation
     @Environment(\.rowContentMargins) var controlMargins: SwiftUI.EdgeInsets
     @Environment(\.multilineTextAlignment) var multilineTextAlignment
     @Environment(\.isPremium) var premiumStatus
@@ -40,10 +39,6 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
 
     private var textColor: Color?
 
-    private var isShowSubtitle: Bool {
-        (subtitle?.isEmpty) != nil
-    }
-
     public init(
         _ title: String,
         subtitle: String? = nil,
@@ -67,48 +62,55 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
                     action?()
                 }
             } label: {
-                content(multilineTextAlignment)
+                content
             }
             .buttonStyle(.row)
         } else {
-            content(multilineTextAlignment)
+            content
         }
     }
 
-    private func content(_: TextAlignment) -> some View {
-        VStack(alignment: .leading) {
-            HStack(spacing: .zero) {
-                leadingLabel
-                    .scaledToFill()
-                    .frame(width: leadingSize?.width, height: leadingSize?.height)
-                    .cornerRadius(leadingRadius ?? 0)
-                    .padding(.trailing, leadingSpace)
+    private var content: some View {
+        HStack(spacing: .zero) {
+            leading
+                .padding(.trailing, leadingSpace)
 
-                text
+            text
 
-                premiumLabel
+            premiumLabel
 
-                if isLoading {
-                    ProgressView()
-                        .padding(.trailing, .xSmall)
-                        #if os(macOS)
-                        .controlSize(.small)
-                        #endif
-                }
+            if isLoading {
+                ProgressView()
+                    .padding(.trailing, .xSmall)
+                    #if os(macOS)
+                    .controlSize(.small)
+                    #endif
+            }
 
-                сlearButton
+            сlearButton
 
-                trailingLabel
-                    .padding(.leading, .xxSmall)
+            trailingLabel
+                .padding(.leading, .xxSmall)
 
-                if isShowArrowIcon || isNavigatable {
-                    Icon(Image.Base.chevronRight)
-                        .iconColor(Color.onSurfaceTertiary)
-                }
+            if isShowArrowIcon || isNavigatable {
+                Icon(Image.Base.chevronRight)
+                    .iconColor(Color.onSurfaceTertiary)
             }
         }
         .padding(controlMargins)
-        
+    }
+
+    @ViewBuilder
+    private var leading: some View {
+        let sizedLabel = leadingLabel
+            .scaledToFill()
+            .frame(width: leadingSize?.width, height: leadingSize?.height)
+
+        if let leadingRadius {
+            sizedLabel.clipShape(.rect(cornerRadius: leadingRadius))
+        } else {
+            sizedLabel
+        }
     }
 
     private var text: some View {
