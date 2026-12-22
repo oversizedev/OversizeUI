@@ -1,15 +1,19 @@
 //
 // Copyright © 2026 Alexander Romanov
-// PriceInputTests.swift, created on 22.12.2026
+// PriceFieldInputTests.swift, created on 22.12.2026
 //
 
 import Foundation
 @testable import OversizeUI
 import Testing
 
-struct PriceInputTests {
-    private let input = PriceInput(decimalSeparator: ".")
+struct PriceFieldInputTests {
+    @available(macOS 14, iOS 16, tvOS 16, watchOS 9, *)
+    private var input: PriceField.Input {
+        .init(decimalSeparator: ".")
+    }
 
+    @available(macOS 14, iOS 16, tvOS 16, watchOS 9, *)
     @Test(arguments: [
         ("", ""),
         ("0", "0"),
@@ -37,6 +41,7 @@ struct PriceInputTests {
         #expect(input.text(from: typed) == expected)
     }
 
+    @available(macOS 14, iOS 16, tvOS 16, watchOS 9, *)
     @Test
     func keepsTypedAmount() {
         var text = ""
@@ -48,6 +53,7 @@ struct PriceInputTests {
         #expect(input.amount(from: text) == Decimal(string: "1234.5"))
     }
 
+    @available(macOS 14, iOS 16, tvOS 16, watchOS 9, *)
     @Test
     func keepsEveryDigitOfLongAmount() {
         let text = input.text(from: String(repeating: "9", count: 100_000))
@@ -57,6 +63,7 @@ struct PriceInputTests {
         #expect(input.amount(from: input.text(from: amount)) == amount)
     }
 
+    @available(macOS 14, iOS 16, tvOS 16, watchOS 9, *)
     @Test
     func keepsAmountThatIsOnlyDisplayed() {
         let amount = Decimal(string: "-1234.567")
@@ -67,9 +74,10 @@ struct PriceInputTests {
         #expect(input.amount(from: "-1 234.5", replacing: amount) == Decimal(string: "-1234.5"))
     }
 
+    @available(macOS 14, iOS 16, tvOS 16, watchOS 9, *)
     @Test
     func showsAmountWithLocaleSeparator() {
-        let input = PriceInput(decimalSeparator: ",")
+        let input = PriceField.Input(decimalSeparator: ",")
 
         #expect(input.text(from: Decimal(string: "1234.567")) == "1 234,57")
         #expect(input.amount(from: "1 234,57") == Decimal(string: "1234.57"))
