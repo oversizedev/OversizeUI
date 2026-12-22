@@ -11,63 +11,32 @@ import UIKit
 
 @available(macOS 14, iOS 16, tvOS 16, watchOS 9, *)
 public struct PriceField: View {
-    private var formatter: NumberFormatter {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.usesGroupingSeparator = true
-        formatter.groupingSeparator = " "
-        formatter.decimalSeparator = "."
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 2
-        return formatter
-    }
-
-    private var stringValue2: String {
-        value.components(separatedBy: CharacterSet(charactersIn: "0123456789").inverted).joined()
-    }
-
-    private var doubleValue2: Double {
-        .init((Double(stringValue2) ?? 0) / 100.0) ?? 0
-    }
-
-    private var stringValue3: String {
-        value.components(separatedBy: CharacterSet(charactersIn: "0123456789").inverted).joined()
-    }
-
-    private var doubleValue3: Double {
-        .init((Double(stringValue3) ?? 0) * 100) ?? 0
-    }
-
-    private var strValue: String {
-        value.filter { !$0.isWhitespace }
-    }
-
-    private var doubleValue: Double {
-        .init(strValue) ?? 0
-    }
-
-    private var formattedValue: String {
-        let value = doubleValue
-        return formatter.string(for: value) ?? ""
-    }
-
-    private var formattedValue2: String {
-        let value = doubleValue2
-
-        return formatter.string(for: value) ?? ""
-    }
-
-    @Binding private var amount: Decimal
+    @Binding private var amount: Decimal?
     private let currency: Locale.Currency
+    private let hidesZero: Bool
+    private let input = PriceInput(decimalSeparator: Locale.current.decimalSeparator ?? ".")
 
     @State private var value: String = ""
-    @State private var active: Bool = false
-
-    @State private var zapMode: Bool = false
 
     public init(amount: Binding<Decimal>, currency: Locale.Currency) {
+        self.init(
+            amount: Binding<Decimal?>(
+                get: { amount.wrappedValue == 0 ? nil : amount.wrappedValue },
+                set: { amount.wrappedValue = $0 ?? 0 }
+            ),
+            currency: currency,
+            hidesZero: true
+        )
+    }
+
+    public init(amount: Binding<Decimal?>, currency: Locale.Currency) {
+        self.init(amount: amount, currency: currency, hidesZero: false)
+    }
+
+    private init(amount: Binding<Decimal?>, currency: Locale.Currency, hidesZero: Bool) {
         _amount = amount
         self.currency = currency
+        self.hidesZero = hidesZero
 
         let allLocalCurrencies = Locale.availableIdentifiers.compactMap { Locale(identifier: $0) }
         dispalySymbol = allLocalCurrencies.first { $0.currency == currency }?.currencySymbol ?? currency.identifier
@@ -75,58 +44,45 @@ public struct PriceField: View {
 
     public var body: some View {
         ZStack {
-            TextField("", text: $value, onEditingChanged: {
-                active = $0
-
-                if !$0 {
-                    validate()
-                }
-            })
-            .textFieldStyle(.default)
+            TextField("0", text: $value)
+                .textFieldStyle(.default)
             #if os(iOS)
-            .keyboardType(.decimalPad)
+                .keyboardType(.decimalPad)
             #endif
 
             HStack(spacing: 8) {
-                Text(value)
+                Text(value.isEmpty ? "0" : value)
                     .lineLimit(1)
                     .headline(.medium)
                     .opacity(0)
                     .padding(.leading, .xSmall)
 
                 Text(dispalySymbol)
-                    .onChange(of: currency) { _ in
-                        validate()
-                    }
 
                 Spacer()
             }
+            .allowsHitTesting(false)
         }
-        .onAppear(perform: validate)
-        .onChange(of: value) { format(text: $0) }
+        .onAppear(perform: showAmount)
+        .onChange(of: value) { apply(text: $0) }
+        .onChange(of: amount) { _ in showAmount() }
     }
 
-    private func validate() {
-        value = formattedValue
+    private func showAmount() {
+        let shown = input.amount(from: value)
+        guard (hidesZero && shown == 0 ? nil : shown) != amount else { return }
+        value = input.text(from: amount)
     }
 
-    func format(text: String) {
-        if !zapMode, text.last == "." || text.last == "," {
-            let stringValue: String = text.components(separatedBy: CharacterSet(charactersIn: "0123456789").inverted).joined()
-            let doubleValue: Double = .init((Double(stringValue) ?? 0) * 100.0) ?? 0
-            value = formatter.string(for: doubleValue) ?? ""
-            value.append(",")
-            zapMode = true
-        } else if zapMode {
-            let stringValue: String = text.components(separatedBy: CharacterSet(charactersIn: "0123456789").inverted).joined()
-            let doubleValue: Double = .init((Double(stringValue) ?? 0) / 100.0) ?? 0
-            value = formatter.string(for: doubleValue) ?? ""
-        } else if text == "0,0" || text == "0.0" {
-            value = "0"
-            zapMode = false
-        } else {
-            let doubleValue: Double = .init((text.filter { !$0.isWhitespace })) ?? 0
-            value = formatter.string(for: doubleValue) ?? ""
+    private func apply(text: String) {
+        let formatted = input.text(from: text)
+        if formatted != text {
+            value = formatted
+        }
+
+        let parsed = input.amount(from: formatted, replacing: amount)
+        if parsed != amount {
+            amount = parsed
         }
     }
 
