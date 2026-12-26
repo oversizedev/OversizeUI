@@ -32,6 +32,7 @@ public struct CoverLayoutView<
     var contentCornerRadius: CGFloat = 0
     var contentOffset: CGFloat = 0
 
+    @State private var horizontalInsets = EdgeInsets()
     @State private var scrollOffset: CGFloat = .zero
     @State private var visibleRatio: CGFloat = 1
     @State private var topSafeAreaInset: CGFloat = 0
@@ -68,6 +69,12 @@ public struct CoverLayoutView<
                     }
             }
         }
+        .onGeometryChange(for: EdgeInsets.self) { geometry in
+            let insets = geometry.safeAreaInsets
+            return EdgeInsets(top: 0, leading: -insets.leading, bottom: 0, trailing: -insets.trailing)
+        } action: { insets in
+            horizontalInsets = insets
+        }
         .navigationTitle(title)
         .background(
             background
@@ -86,6 +93,7 @@ public struct CoverLayoutView<
                             contentCornerRadius,
                             corners: [.topLeft, .topRight]
                         )
+                        .padding(horizontalInsets)
                 }
                 .padding(.top, contentOffset)
         }
@@ -110,6 +118,7 @@ public struct CoverLayoutView<
                             contentCornerRadius,
                             corners: [.topLeft, .topRight]
                         )
+                        .padding(horizontalInsets)
                 }
                 .padding(.top, contentOffset)
         }
