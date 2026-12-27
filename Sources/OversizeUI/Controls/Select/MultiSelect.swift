@@ -6,7 +6,6 @@
 import SwiftUI
 
 // swiftlint:disable all
-@available(iOS 17.0, macOS 14, tvOS 17.0, watchOS 10.0, *)
 public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Actions: View, ContentUnavailable: View>: View {
     @Environment(\.theme) private var theme: ThemeSettings
     public typealias Data = [Element]
@@ -84,13 +83,9 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
             .foregroundColor(.onSurfacePrimary)
             .sheet(isPresented: $showModal) {
                 #if os(iOS)
-                if #available(iOS 16.0, *) {
-                    modal
-                        .presentationDetents(data.count < 4 ? [.medium, .large] : [.large])
-                        .presentationDragIndicator(.hidden)
-                } else {
-                    modal
-                }
+                modal
+                    .presentationDetents(data.count < 4 ? [.medium, .large] : [.large])
+                    .presentationDragIndicator(.hidden)
                 #else
                 modal
                 #endif
@@ -144,11 +139,14 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
 
     private var modal: some View {
         NavigationStack {
-            LayoutView(label) {
+            Layout(label) {
                 if data.isEmpty, let contentUnavailable {
-                    contentUnavailable
+                    Section {
+                        contentUnavailable
+                    }
+                    .sectionBackgroundStyle(.plain)
                 } else {
-                    LazyVStack(alignment: .leading, spacing: .zero) {
+                    Section {
                         ForEach(data.indices, id: \.self) { index in
                             let isSelected = selectedIndexes.contains(index)
 
@@ -160,8 +158,7 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
                                     } else {
                                         selectedIndexes.append(index)
                                     }
-                                    let selectionItems = selectedIndexes.compactMap { data[$0] }
-                                    selection = selectionItems
+                                    selection = selectedIndexes.compactMap { data[$0] }
                                 }
                             ), label: {
                                 content(data[index], isSelected)
@@ -169,9 +166,8 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
                         }
                     }
                 }
-            } background: {
-                Color.backgroundSecondary
             }
+            .listLayoutStyle(.insetGrouped)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(
@@ -198,7 +194,6 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
     }
 }
 
-@available(iOS 17.0, macOS 14, tvOS 17.0, watchOS 10.0, *)
 public extension MultiSelect where ContentUnavailable == Never {
     init(
         _ label: String,
@@ -220,7 +215,6 @@ public extension MultiSelect where ContentUnavailable == Never {
     }
 }
 
-@available(iOS 17.0, macOS 14, tvOS 17.0, watchOS 10.0, *)
 public extension MultiSelect where Actions == Never {
     init(
         _ label: String,
@@ -242,7 +236,6 @@ public extension MultiSelect where Actions == Never {
     }
 }
 
-@available(iOS 17.0, macOS 14, tvOS 17.0, watchOS 10.0, *)
 public extension MultiSelect where ContentUnavailable == Never, Actions == Never {
     init(
         _ label: String,
@@ -264,7 +257,6 @@ public extension MultiSelect where ContentUnavailable == Never, Actions == Never
 }
 
 // swiftlint:disable all
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 struct MultiSelectPreview: View {
     var items = ["One", "Two", "Three", "Four"]
 
@@ -283,7 +275,6 @@ struct MultiSelectPreview: View {
     }
 }
 
-@available(iOS 17.0, macOS 14, tvOS 17.0, watchOS 10.0, *)
 #Preview {
     MultiSelectPreview()
 }

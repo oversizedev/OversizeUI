@@ -51,55 +51,19 @@ public struct ListCoverLayoutView<
                     .frame(height: coverStretchHeight)
                     .offset(y: coverScrollOffset)
 
-                if #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *) {
-                    SwiftUI.List(selection: $selection) {
-                        content
-                            .environment(\.listLayoutStyle, listStyle)
-                    }
-                    .navigationTitle(title)
-                    .environment(\.defaultMinListHeaderHeight, 40)
-                    .environment(\.defaultMinListRowHeight, 56)
-                    .scrollContentBackground(.hidden)
-                    .contentMargins(.top, resolveContentMarginTop, for: .scrollContent)
-                    .onScrollGeometryChange(for: CGFloat.self) { proxy in
-                        proxy.contentOffset.y + proxy.contentInsets.top
-                    } action: { _, value in
-                        scrollOffset = value
-                    }
-                } else {
-                    #if os(watchOS)
-                    SwiftUI.List(selection: $selection) {
-                        content
-                            .environment(\.listLayoutStyle, listStyle)
-                    }
-                    .if(!title.isEmpty) { $0.navigationTitle(title) }
-                    .environment(\.defaultMinListHeaderHeight, 40)
-                    .environment(\.defaultMinListRowHeight, 56)
-                    .scrollContentBackground(.hidden)
-                    .contentMargins(.top, resolveContentMarginTop, for: .scrollContent)
-                    #else
-                    SwiftUI.List(selection: $selection) {
-                        Color.clear
-                            .frame(height: 0)
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
-                            #if !os(tvOS)
-                            .listRowSeparator(.hidden)
-                            #endif
-                            .background {
-                                ListScrollOffsetReader { offset in
-                                    scrollOffset = offset
-                                }
-                            }
-                        content
-                            .environment(\.listLayoutStyle, listStyle)
-                    }
-                    .if(!title.isEmpty) { $0.navigationTitle(title) }
-                    .environment(\.defaultMinListHeaderHeight, 40)
-                    .environment(\.defaultMinListRowHeight, 56)
-                    .scrollContentBackground(.hidden)
-                    .contentMargins(.top, resolveContentMarginTop, for: .scrollContent)
-                    #endif
+                SwiftUI.List(selection: $selection) {
+                    content
+                        .environment(\.listLayoutStyle, listStyle)
+                }
+                .navigationTitle(title)
+                .environment(\.defaultMinListHeaderHeight, 40)
+                .environment(\.defaultMinListRowHeight, 56)
+                .scrollContentBackground(.hidden)
+                .contentMargins(.top, resolveContentMarginTop, for: .scrollContent)
+                .onScrollGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.contentOffset.y + proxy.contentInsets.top
+                } action: { _, value in
+                    scrollOffset = value
                 }
             }
             .background(backgroundView.ignoresSafeArea())

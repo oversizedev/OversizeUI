@@ -6,7 +6,6 @@
 import SwiftUI
 
 #if os(iOS)
-@available(iOS 17.0, *)
 @available(macOS, unavailable)
 @available(watchOS, unavailable)
 @available(tvOS, unavailable)
@@ -44,8 +43,8 @@ public struct DatePickerSheet: View {
     }
 
     private var content: some View {
-        LayoutView(title) {
-            SectionView {
+        Layout(title) {
+            Section {
                 VStack {
                     if let minimumDate {
                         DatePicker("", selection: $date, in: minimumDate..., displayedComponents: displayedComponents)
@@ -60,10 +59,8 @@ public struct DatePickerSheet: View {
                 .padding(.horizontal, .small)
                 .padding(.vertical, .xxxSmall)
             }
-            .surfaceContentMargins(.zero)
-        } background: {
-            Color.backgroundSecondary
         }
+        .listLayoutStyle(.insetGrouped)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(

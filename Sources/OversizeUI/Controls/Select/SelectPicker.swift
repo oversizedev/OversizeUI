@@ -6,7 +6,6 @@
 import SwiftUI
 
 // swiftlint:disable all
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public struct SelectPicker<Element: Hashable, Content: View, Actions: View, ContentUnavailable: View>: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme: ThemeSettings
@@ -38,15 +37,19 @@ public struct SelectPicker<Element: Hashable, Content: View, Actions: View, Cont
     }
 
     public var body: some View {
-        LayoutView(title ?? "") {
+        Layout(title ?? "") {
             if data.isEmpty, let contentUnavailable {
-                contentUnavailable
+                Section {
+                    contentUnavailable
+                }
+                .sectionBackgroundStyle(.plain)
             } else {
-                pageContent(data, selectStyle: selectStyle)
+                Section {
+                    sectionContent
+                }
             }
-        } background: {
-            Color.backgroundSecondary
         }
+        .listLayoutStyle(layoutStyle)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(
@@ -74,29 +77,37 @@ public struct SelectPicker<Element: Hashable, Content: View, Actions: View, Cont
         }
     }
 
-    @ViewBuilder
-    private func pageContent(_ data: Data, selectStyle: SelectStyle) -> some View {
+    private var layoutStyle: ListLayoutStyle {
         switch selectStyle {
         case .default:
-            rowsList(data)
+            .plain
         case .section:
-            SectionView {
-                rowsList(data)
-            }
-            .sectionContentCompactRowMargins()
+            .insetGrouped
         case .wheel:
             #if os(iOS)
-            SectionView {
-                wheelList(data)
-            }
+            .insetGrouped
             #else
-            rowsList(data)
+            .plain
+            #endif
+        }
+    }
+
+    @ViewBuilder
+    private var sectionContent: some View {
+        switch selectStyle {
+        case .default, .section:
+            rows
+        case .wheel:
+            #if os(iOS)
+            wheel
+            #else
+            rows
             #endif
         }
     }
 
     #if os(iOS)
-    private func wheelList(_ data: Data) -> some View {
+    private var wheel: some View {
         Picker("", selection: $selection) {
             ForEach(data, id: \.self) { item in
                 content(item, selection == item)
@@ -107,21 +118,19 @@ public struct SelectPicker<Element: Hashable, Content: View, Actions: View, Cont
     }
     #endif
 
-    private func rowsList(_ data: Data) -> some View {
-        LazyVStack(alignment: .leading, spacing: .zero) {
-            ForEach(data.indices, id: \.self) { index in
-                Radio(isOn: index == selectedIndex) {
-                    selectedIndex = index
-                    selection = data[index]
-                    dismiss()
-                } label: {
-                    content(
-                        data[index],
-                        selectedIndex == index
-                    )
-                    .headline()
-                    .onSurfacePrimary()
-                }
+    private var rows: some View {
+        ForEach(data.indices, id: \.self) { index in
+            Radio(isOn: index == selectedIndex) {
+                selectedIndex = index
+                selection = data[index]
+                dismiss()
+            } label: {
+                content(
+                    data[index],
+                    selectedIndex == index
+                )
+                .headline()
+                .onSurfacePrimary()
             }
         }
     }
@@ -137,7 +146,6 @@ public struct SelectPicker<Element: Hashable, Content: View, Actions: View, Cont
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public extension SelectPicker where ContentUnavailable == Never {
     init(
         _ title: String? = nil,
@@ -155,7 +163,6 @@ public extension SelectPicker where ContentUnavailable == Never {
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public extension SelectPicker where Actions == Never {
     init(
         _ title: String? = nil,
@@ -174,7 +181,6 @@ public extension SelectPicker where Actions == Never {
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public extension SelectPicker where ContentUnavailable == Never, Actions == Never {
     init(
         _ title: String? = nil,

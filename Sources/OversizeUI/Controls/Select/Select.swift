@@ -6,7 +6,6 @@
 import SwiftUI
 
 // swiftlint:disable all
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public struct Select<Element: Equatable, Content: View, Selection: View, Actions: View, ContentUnavailable: View>: View {
     @Environment(\.theme) private var theme: ThemeSettings
     public typealias Data = [Element]
@@ -65,13 +64,9 @@ public struct Select<Element: Equatable, Content: View, Selection: View, Actions
         .sheet(isPresented: $showModal) {
             NavigationStack {
                 #if os(iOS)
-                if #available(iOS 16.0, *) {
-                    modal
-                        .presentationDetents(data.count < 4 ? [.medium, .large] : [.large])
-                        .presentationDragIndicator(.hidden)
-                } else {
-                    modal
-                }
+                modal
+                    .presentationDetents(data.count < 4 ? [.medium, .large] : [.large])
+                    .presentationDragIndicator(.hidden)
                 #else
                 modal
                 #endif
@@ -114,34 +109,33 @@ public struct Select<Element: Equatable, Content: View, Selection: View, Actions
     }
 
     private var modal: some View {
-        LayoutView(label) {
+        Layout(label) {
             if data.isEmpty, let contentUnavailable {
-                contentUnavailable
+                Section {
+                    contentUnavailable
+                }
+                .sectionBackgroundStyle(.plain)
             } else {
-                SectionView {
-                    LazyVStack(alignment: .leading, spacing: .zero) {
-                        ForEach(data.indices, id: \.self) { index in
-                            Radio(isOn: index == selectedIndex) {
-                                selectedIndex = index
-                                selection = data[index]
-                                isSelected = true
-                                showModal.toggle()
-                            } label: {
-                                content(
-                                    data[index],
-                                    selectedIndex == index
-                                )
-                                .headline()
-                                .onSurfacePrimary()
-                            }
+                Section {
+                    ForEach(data.indices, id: \.self) { index in
+                        Radio(isOn: index == selectedIndex) {
+                            selectedIndex = index
+                            selection = data[index]
+                            isSelected = true
+                            showModal.toggle()
+                        } label: {
+                            content(
+                                data[index],
+                                selectedIndex == index
+                            )
+                            .headline()
+                            .onSurfacePrimary()
                         }
                     }
                 }
-                .sectionContentCompactRowMargins()
             }
-        } background: {
-            Color.backgroundSecondary
         }
+        .listLayoutStyle(.insetGrouped)
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -167,7 +161,6 @@ public struct Select<Element: Equatable, Content: View, Selection: View, Actions
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public extension Select where ContentUnavailable == Never {
     init(
         _ label: String,
@@ -189,7 +182,6 @@ public extension Select where ContentUnavailable == Never {
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public extension Select where Actions == Never {
     init(
         _ label: String,
@@ -211,7 +203,6 @@ public extension Select where Actions == Never {
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public extension Select where ContentUnavailable == Never, Actions == Never {
     init(
         _ label: String,
@@ -233,7 +224,6 @@ public extension Select where ContentUnavailable == Never, Actions == Never {
 }
 
 // swiftlint:disable all
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 struct SelectPreview: View {
     var items = ["One", "Two", "Three", "Four"]
 
@@ -251,7 +241,6 @@ struct SelectPreview: View {
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 #Preview {
     SelectPreview()
 }
