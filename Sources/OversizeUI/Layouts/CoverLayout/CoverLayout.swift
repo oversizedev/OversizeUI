@@ -29,7 +29,6 @@ public struct CoverLayout<
     var contentOffset: CGFloat = 0
     var listStyle: ListLayoutStyle = .plain
 
-    @State private var horizontalInsets = EdgeInsets()
     @State private var scrollOffset: CGFloat = .zero
     @State private var visibleRatio: CGFloat = 1
 
@@ -60,14 +59,13 @@ public struct CoverLayout<
                 }
                 .background {
                     contentBackground
-                        .ignoresSafeArea(edges: .bottom)
                         .if(contentCornerRadius > 0) {
                             $0.cornerRadius(
                                 contentCornerRadius,
                                 corners: [.topLeft, .topRight]
                             )
                         }
-                        .padding(horizontalInsets)
+                        .ignoresSafeArea(edges: [.horizontal, .bottom])
                 }
                 .padding(.top, contentOffset)
             }
@@ -81,12 +79,6 @@ public struct CoverLayout<
             } action: { _, value in
                 updateScrollOffset(value)
             }
-        }
-        .onGeometryChange(for: EdgeInsets.self) { geometry in
-            let insets = geometry.safeAreaInsets
-            return EdgeInsets(top: 0, leading: -insets.leading, bottom: 0, trailing: -insets.trailing)
-        } action: { insets in
-            horizontalInsets = insets
         }
         .navigationTitle(title)
         .background {
