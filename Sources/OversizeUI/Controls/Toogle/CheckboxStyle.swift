@@ -46,8 +46,8 @@ public extension ToggleStyle where Self == CheckboxStyle {
 }
 
 #Preview {
-    SectionView {
-        VStack {
+    Layout {
+        Section {
             Toggle(isOn: .constant(true)) {
                 Label("Label", systemImage: "folder.fill")
                     .labelStyle(.row("Subtitle"))
@@ -60,8 +60,6 @@ public extension ToggleStyle where Self == CheckboxStyle {
             }
             .toggleStyle(.checkboxRow)
 
-            Separator()
-
             Toggle("Title", isOn: .constant(true))
                 .toggleStyle(.checkboxRow)
 
@@ -72,5 +70,5 @@ public extension ToggleStyle where Self == CheckboxStyle {
                 .toggleStyle(.checkboxRow)
         }
     }
-    .background(Color.surfaceSecondary)
+    .listLayoutStyle(.insetGrouped)
 }

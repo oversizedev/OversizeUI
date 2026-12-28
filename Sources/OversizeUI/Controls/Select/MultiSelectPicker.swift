@@ -6,7 +6,6 @@
 import SwiftUI
 
 // swiftlint:disable all
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View, ContentUnavailable: View>: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.multiSelectStyle) private var multiSelectStyle
@@ -38,15 +37,19 @@ public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View
     }
 
     public var body: some View {
-        LayoutView(title) {
+        Layout(title) {
             if data.isEmpty, let contentUnavailable {
-                contentUnavailable
+                Section {
+                    contentUnavailable
+                }
+                .sectionBackgroundStyle(.plain)
             } else {
-                pageContent(data, selectStyle: multiSelectStyle)
+                Section {
+                    rows
+                }
             }
-        } background: {
-            Color.backgroundSecondary
         }
+        .listLayoutStyle(layoutStyle)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(
@@ -85,44 +88,36 @@ public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View
         }
     }
 
-    @ViewBuilder
-    private func pageContent(_ data: Data, selectStyle: MultiSelectStyle) -> some View {
-        switch selectStyle {
+    private var layoutStyle: ListLayoutStyle {
+        switch multiSelectStyle {
         case .default:
-            rowsList(data)
+            .plain
         case .section:
-            SectionView {
-                rowsList(data)
-            }
-            .sectionContentCompactRowMargins()
+            .insetGrouped
         }
     }
 
-    private func rowsList(_ data: Data) -> some View {
-        LazyVStack(alignment: .leading, spacing: .zero) {
-            ForEach(data.indices, id: \.self) { index in
-                let isSelected = selectedIndexes.contains(index)
+    private var rows: some View {
+        ForEach(data.indices, id: \.self) { index in
+            let isSelected = selectedIndexes.contains(index)
 
-                Checkbox(isOn: Binding(
-                    get: { isSelected },
-                    set: { _ in
-                        if isSelected, let elementIndex = selectedIndexes.firstIndex(of: index) {
-                            selectedIndexes.remove(at: elementIndex)
-                        } else {
-                            selectedIndexes.append(index)
-                        }
-                        let selectionItems = selectedIndexes.compactMap { data[$0] }
-                        selection = selectionItems
+            Checkbox(isOn: Binding(
+                get: { isSelected },
+                set: { _ in
+                    if isSelected, let elementIndex = selectedIndexes.firstIndex(of: index) {
+                        selectedIndexes.remove(at: elementIndex)
+                    } else {
+                        selectedIndexes.append(index)
                     }
-                ), label: {
-                    content(data[index], isSelected)
-                })
-            }
+                    selection = selectedIndexes.compactMap { data[$0] }
+                }
+            ), label: {
+                content(data[index], isSelected)
+            })
         }
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public extension MultiSelectPicker where ContentUnavailable == Never {
     init(
         _ title: String,
@@ -140,7 +135,6 @@ public extension MultiSelectPicker where ContentUnavailable == Never {
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public extension MultiSelectPicker where Actions == Never {
     init(
         _ title: String,
@@ -158,7 +152,6 @@ public extension MultiSelectPicker where Actions == Never {
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public extension MultiSelectPicker where ContentUnavailable == Never, Actions == Never {
     init(
         _ title: String,

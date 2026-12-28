@@ -47,8 +47,8 @@ public extension ToggleStyle where Self == RadioStyle {
 }
 
 #Preview {
-    SectionView {
-        VStack {
+    Layout {
+        Section {
             Toggle(isOn: .constant(true)) {
                 Label("Label", systemImage: "folder.fill")
                     .labelStyle(.row("Subtitle"))
@@ -61,8 +61,6 @@ public extension ToggleStyle where Self == RadioStyle {
             }
             .toggleStyle(.radio)
 
-            Separator()
-
             Toggle("Title", isOn: .constant(true))
                 .toggleStyle(.radio)
 
@@ -70,5 +68,5 @@ public extension ToggleStyle where Self == RadioStyle {
                 .toggleStyle(.radio)
         }
     }
-    .background(Color.surfaceSecondary)
+    .listLayoutStyle(.insetGrouped)
 }

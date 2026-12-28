@@ -65,10 +65,9 @@ public struct ListButton: View {
 // MARK: - Preview
 
 // swiftlint:disable all
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 #Preview("ListLayout Grouped") {
-    NavigationView {
-        ListLayoutView("Settings") {
+    NavigationStack {
+        ListLayout("Settings") {
             ListSection("Actions") {
                 ListRow("Share journal", leading: {
                     Image(systemName: "square.and.arrow.up").icon()
@@ -101,10 +100,9 @@ public struct ListButton: View {
     }
 }
 
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 #Preview("ListLayout Plain") {
-    NavigationView {
-        ListLayoutView("Actions") {
+    NavigationStack {
+        ListLayout("Actions") {
             ListSection {
                 ListRow("Share journal", leading: {
                     Image(systemName: "square.and.arrow.up").icon()
