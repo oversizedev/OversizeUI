@@ -81,11 +81,13 @@ public struct CoverLayoutView<
             content
                 .background {
                     contentBackground
-                        .ignoresSafeArea(edges: .bottom)
-                        .cornerRadius(
-                            contentCornerRadius,
-                            corners: [.topLeft, .topRight]
-                        )
+                        .if(contentCornerRadius > 0) {
+                            $0.cornerRadius(
+                                contentCornerRadius,
+                                corners: [.topLeft, .topRight]
+                            )
+                        }
+                        .ignoresSafeArea(edges: [.horizontal, .bottom])
                 }
                 .padding(.top, contentOffset)
         }
@@ -105,11 +107,13 @@ public struct CoverLayoutView<
             content
                 .background {
                     contentBackground
-                        .ignoresSafeArea(edges: .bottom)
-                        .cornerRadius(
-                            contentCornerRadius,
-                            corners: [.topLeft, .topRight]
-                        )
+                        .if(contentCornerRadius > 0) {
+                            $0.cornerRadius(
+                                contentCornerRadius,
+                                corners: [.topLeft, .topRight]
+                            )
+                        }
+                        .ignoresSafeArea(edges: [.horizontal, .bottom])
                 }
                 .padding(.top, contentOffset)
         }

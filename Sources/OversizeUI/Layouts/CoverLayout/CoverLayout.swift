@@ -59,13 +59,13 @@ public struct CoverLayout<
                 }
                 .background {
                     contentBackground
-                        .ignoresSafeArea(edges: .bottom)
                         .if(contentCornerRadius > 0) {
                             $0.cornerRadius(
                                 contentCornerRadius,
                                 corners: [.topLeft, .topRight]
                             )
                         }
+                        .ignoresSafeArea(edges: [.horizontal, .bottom])
                 }
                 .padding(.top, contentOffset)
             }
