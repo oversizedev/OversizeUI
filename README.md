@@ -381,6 +381,12 @@ Text("Elevated")
     .surfaceElevation(.z4)
 ```
 
+## Choosing a Component
+
+[Choosing Components](Sources/OversizeUI/Documentation.docc/Articles/ChoosingComponents.md) lists one correct example for each common task and the mistake to avoid. Start there when you build a screen, by hand or with an AI agent.
+
+To check an app for literal spacing, font sizes and SF Symbols, copy the rules from [`Templates/oversizeui.swiftlint.yml`](Templates/oversizeui.swiftlint.yml) into its `.swiftlint.yml`.
+
 ## Component Catalogue
 
 | Area | Components |
@@ -418,6 +424,18 @@ OversizeUI 4.0 removes the old page and navigation stack in favour of native Swi
 | `.shadow(elevation:)` | `.shadowElevation(_:)` |
 | `ScreenSize`, `.screenSize(_:)`, `@Environment(\.screenSize)`, `SizePreferenceKey` | `.readSize(onChange:)` / `.readScrollViewSize(onChange:)` for container sizes, `@Environment(\.safeAreaInsets)` for insets |
 | `SectionViewTitleButton`, `SectionViewTitleButtonPosition` | `RowTitleButton`, `RowTitleButtonPosition` |
+| `TextFieldExtended` | `InputField` |
+| `SegmentedControlStyle` protocol, `IslandSegmentedControlStyle()` and other style types | `.segmentedControlStyle(.island)`, `.segmentedControlSelection(_:)`, `.segmentedControlLayout(_:)` |
+| Implicit row margins of `Surface { Row(…) }` | `.surfaceContentRowMargins()` |
+| `ThemeSettings` as an `ObservableObject` class | `ThemeSettings` value; keep it in a `let`, not in `@StateObject` |
+
+| Deprecated in 4.0, removed in 5.0 | Replacement |
+|---|---|
+| `SegmentedPickerSelector` | `SegmentedControl` |
+| `.textFieldStyle(.placeholder(_:text:))` | `InputField` |
+| `.fieldHelper(_:style:)`, `.validationHelper(_:)` | `message:` of the field |
+| `URLField(_:url:)`, `PhoneField($phone)` | `URLField(_:url:prompt:)`, `PhoneField(_:phone:)` |
+| `.primary(infinityWidth: true)` | `.primary` and `.buttonWidth(.fill)` |
 
 ## Example App
 

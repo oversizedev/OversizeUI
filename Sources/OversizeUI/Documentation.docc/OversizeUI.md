@@ -55,6 +55,7 @@ struct RootView: View {
 ### Getting Started
 
 - <doc:GettingStarted>
+- <doc:ChoosingComponents>
 - <doc:Architecture>
 - <doc:Theming>
 
