@@ -41,7 +41,9 @@ default instance instead of the one you install.
 | `radius` | Default button corner radius | 8 | 4 |
 
 `fontButton` and `borderApp` are stored for apps to read; the library does not apply them itself.
-The same is true of `accentColor` (iOS only): to change the accent, use `tint(_:)`.
+The same is true of `accentColor` (iOS only): to change the accent, set the `AccentColor` asset in
+your app. `tint(_:)` recolors system controls, not the parts of OversizeUI that draw with
+`Color.accent`.
 
 ## Change a Setting
 
@@ -54,7 +56,6 @@ struct BorderSettings: View {
             theme.borderSurface = true
             theme.borderSize = 1
         }
-        .tint(.indigo)
     }
 }
 ```

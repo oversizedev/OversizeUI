@@ -49,8 +49,8 @@ Circle()
 
 ## Accent
 
-`Color.accent` is the system accent color, so change it with `tint(_:)` or your app's
-`AccentColor` asset.
+`Color.accent` is `Color.accentColor`, so change it with your app's `AccentColor` asset. `tint(_:)`
+recolors system controls but does not affect `Color.accent`.
 
 ## See Also
 

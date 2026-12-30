@@ -35,26 +35,14 @@ MultiSelect("Tags", options, selection: $tags) { item, _ in
 }
 ```
 
-## Style
-
-`selectStyle(_:)` takes `.default`, `.section` or `.wheel` (not on macOS).
-`multiSelectStyle(_:)` takes `.default` or `.section`.
-
-```swift
-@State private var size = "M"
-
-Select("Size", ["S", "M", "L"], selection: $size) { item, _ in
-    Text(item)
-} selectionView: { selected in
-    Text(selected)
-}
-.selectStyle(.section)
-```
-
 ## Pickers Without a Field
 
 ``SelectPicker`` and ``MultiSelectPicker`` are the lists themselves, for your own navigation or
 sheet. ``SelectPicker`` requires `Hashable` elements.
+
+`selectStyle(_:)` takes `.default`, `.section` or `.wheel` (not on macOS).
+`multiSelectStyle(_:)` takes `.default` or `.section`. Only the pickers read these styles; the
+``Select`` and ``MultiSelect`` fields ignore them.
 
 ```swift
 @State private var size = "M"
