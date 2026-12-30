@@ -28,7 +28,6 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
     private let action: (() -> Void)?
 
     private var isPremiumOption = false
-    private var isShowArrowIcon = false
 
     private var iconBackgroundColor: Color?
 
@@ -92,7 +91,7 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
             trailingLabel
                 .padding(.leading, .xxSmall)
 
-            if isShowArrowIcon || isNavigatable {
+            if isNavigatable {
                 Icon(Image.Base.chevronRight)
                     .iconColor(Color.onSurfaceTertiary)
             }
@@ -201,13 +200,6 @@ public extension Row {
     func premium(_ premium: Bool = true) -> Row {
         var control = self
         control.isPremiumOption = premium
-        return control
-    }
-
-    @available(*, deprecated, renamed: "navigatable")
-    func rowArrow(_ showArrowIcon: Bool = true) -> Row {
-        var control = self
-        control.isShowArrowIcon = showArrowIcon
         return control
     }
 

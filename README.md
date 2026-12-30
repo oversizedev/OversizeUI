@@ -397,9 +397,9 @@ Text("Elevated")
 
 ## Migration
 
-The old page and navigation stack is deprecated in favour of native SwiftUI navigation and the layout system.
+OversizeUI 4.0 removes the old page and navigation stack in favour of native SwiftUI navigation and the layout system.
 
-| Deprecated | Replacement |
+| Removed in 4.0 | Replacement |
 |---|---|
 | `PageView`, `LayoutView` | `Layout` |
 | `CoverLayoutView` | `CoverLayout` |
@@ -412,8 +412,8 @@ The old page and navigation stack is deprecated in favour of native SwiftUI navi
 | `ScrollViewOffset` | `ScrollViewWithOffsetTracking` |
 | `.rowArrow()` | `.navigatable()` |
 | `.shadow(elevation:)` | `.shadowElevation(_:)` |
-| `.screenSize(_:)` modifiers | `@Environment(\.screenSize)` resolves itself; `.readSize(onChange:)` / `.readScrollViewSize(onChange:)` for container sizes |
-| `.screenSize` safe-area accessors | `@Environment(\.safeAreaInsets)` |
+| `ScreenSize`, `.screenSize(_:)`, `@Environment(\.screenSize)`, `SizePreferenceKey` | `.readSize(onChange:)` / `.readScrollViewSize(onChange:)` for container sizes, `@Environment(\.safeAreaInsets)` for insets |
+| `SectionViewTitleButton`, `SectionViewTitleButtonPosition` | `RowTitleButton`, `RowTitleButtonPosition` |
 
 ## Example App
 

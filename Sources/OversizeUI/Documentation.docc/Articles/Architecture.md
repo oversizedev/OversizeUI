@@ -12,7 +12,6 @@ How the library is organised.
 | `Status` | Empty, error and success screens |
 | `Shapes` | Drawing primitives |
 | `Extensions` | SwiftUI conveniences |
-| `Deprecated` | Old API kept for compatibility |
 
 ## Principles
 

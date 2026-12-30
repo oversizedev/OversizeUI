@@ -34,11 +34,6 @@ Text("Card")
     .background(Color.surfaceSecondary)
 ```
 
-## Deprecated API
-
-Do not build on types from the `Deprecated` folder, such as `SectionView` or `PageView`. See the
-migration table in the README.
-
 ## See Also
 
 - <doc:Accessibility>

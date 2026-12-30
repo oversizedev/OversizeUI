@@ -5,10 +5,19 @@
 
 import SwiftUI
 
+public enum RowTitleButtonPosition: Sendable {
+    case leading, trailing
+}
+
+public enum RowTitleButton: Sendable {
+    case arrow(_ action: @Sendable () -> Void)
+    case title(_ title: String, _ action: @Sendable () -> Void)
+}
+
 public struct RowTitle: View {
     private let title: String
-    private var titleButtonPosition: SectionViewTitleButtonPosition = .trailing
-    private var titleButton: SectionViewTitleButton?
+    private var titleButtonPosition: RowTitleButtonPosition = .trailing
+    private var titleButton: RowTitleButton?
 
     public init(_ title: String) {
         self.title = title
@@ -35,7 +44,7 @@ public struct RowTitle: View {
     }
 
     @ViewBuilder
-    private func titleLabelView(_ button: SectionViewTitleButton?) -> some View {
+    private func titleLabelView(_ button: RowTitleButton?) -> some View {
         if let button {
             switch button {
             case let .arrow(action), let .title(_, action):
@@ -56,7 +65,7 @@ public struct RowTitle: View {
     }
 
     @ViewBuilder
-    private func titleButtonView(_ button: SectionViewTitleButton) -> some View {
+    private func titleButtonView(_ button: RowTitleButton) -> some View {
         switch button {
         case let .arrow(action):
             Button {
@@ -82,7 +91,7 @@ public struct RowTitle: View {
 }
 
 public extension RowTitle {
-    func sectionTitleButton(_ button: SectionViewTitleButton, position: SectionViewTitleButtonPosition = .trailing) -> RowTitle {
+    func sectionTitleButton(_ button: RowTitleButton, position: RowTitleButtonPosition = .trailing) -> RowTitle {
         var control = self
         control.titleButton = button
         control.titleButtonPosition = position
