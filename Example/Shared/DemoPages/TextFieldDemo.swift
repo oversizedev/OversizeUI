@@ -7,46 +7,70 @@ import OversizeUI
 import SwiftUI
 
 struct TextFieldDemo: View {
+    private enum Field {
+        case name
+        case email
+    }
+
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
-    @State private var helperText = "Enter a valid email"
-    @State private var helperStyle: FieldHelperStyle = .helperText
+    @State private var isInvalid = false
+    @FocusState private var focusedField: Field?
 
     var body: some View {
         DemoScreen {
             DemoSectionView("Default") {
-                TextField("Name", text: $name)
-                    .textFieldStyle(.default)
+                InputField("Name", text: $name)
+                    .focused($focusedField, equals: .name)
+                    .submitLabel(.next)
+                    .onSubmit {
+                        focusedField = .email
+                    }
                     .accessibilityIdentifier("nameField")
             }
 
-            DemoSectionView("Label position") {
-                TextField("Adjacent", text: $name)
-                    .textFieldStyle(.default)
-                    .fieldLabelPosition(.adjacent)
-
-                TextField("Over input", text: $name)
-                    .textFieldStyle(.default)
-                    .fieldLabelPosition(.overInput)
-            }
-
-            DemoSectionView("Helper") {
-                TextField("Email", text: $email)
-                    .textFieldStyle(.default)
-                    .fieldHelper($helperText, style: $helperStyle)
-                    .accessibilityIdentifier("emailField")
+            DemoSectionView("Message") {
+                InputField(
+                    "Email",
+                    text: $email,
+                    message: isInvalid ? .error("Invalid email") : .helper("Enter a valid email")
+                )
+                .focused($focusedField, equals: .email)
+                .accessibilityIdentifier("emailField")
 
                 Button("Toggle error") {
-                    helperStyle = helperStyle == .errorText ? .helperText : .errorText
-                    helperText = helperStyle == .errorText ? "Invalid email" : "Enter a valid email"
+                    isInvalid.toggle()
                 }
                 .buttonStyle(.tertiary)
                 .accessibilityIdentifier("toggleHelperButton")
             }
 
+            DemoSectionView("Label position") {
+                InputField("Adjacent", text: $name, prompt: "Enter your name")
+                    .fieldLabelPosition(.adjacent)
+
+                InputField("Over input", text: $name, prompt: "Enter your name")
+                    .fieldLabelPosition(.overInput)
+            }
+
             DemoSectionView("Secure") {
-                SecureField("Password", text: $password)
+                InputField("Password", text: $password, isSecure: true)
+                    .accessibilityIdentifier("passwordField")
+            }
+
+            DemoSectionView("Slots") {
+                InputField("Search", text: $name) {
+                    Image.Base.search.icon()
+                }
+
+                InputField("Weight", text: $name, trailing: {
+                    Text("kg")
+                })
+            }
+
+            DemoSectionView("Native TextField") {
+                TextField("Name", text: $name)
                     .textFieldStyle(.default)
             }
         }

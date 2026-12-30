@@ -7,12 +7,13 @@ import SwiftUI
 
 // swiftlint:disable all
 public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Actions: View, ContentUnavailable: View>: View {
-    @Environment(\.theme) private var theme: ThemeSettings
+    @Environment(\.fieldLabelPosition) private var labelPosition: FieldLabelPosition
     public typealias Data = [Element]
 
     @Binding private var selection: Data
     private let data: Data
     private let label: String
+    private let message: FieldMessage?
     private let content: (Data.Element, Bool) -> Content
     private let contentUnavailable: ContentUnavailable?
     private let selectionView: (Data) -> Selection
@@ -25,6 +26,7 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
         _ label: String,
         _ data: Data,
         selection: Binding<Data>,
+        message: FieldMessage? = nil,
         activeModal: Binding<Bool?> = .constant(nil),
         @ViewBuilder content: @escaping (Data.Element, Bool) -> Content,
         @ViewBuilder selectionView: @escaping (Data) -> Selection,
@@ -32,6 +34,7 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
         @ViewBuilder contentUnavailable: () -> ContentUnavailable
     ) {
         self.label = label
+        self.message = message
         self.data = data
         self.content = content
         self.selectionView = selectionView
@@ -42,7 +45,7 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
     }
 
     public var body: some View {
-        ZStack {
+        FieldContainer(labelPosition == .adjacent ? label : nil, message: message) {
             Button {
                 if showModalBinding != nil {
                     showModalBinding?.toggle()
@@ -50,55 +53,31 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
                     showModal.toggle()
                 }
             } label: {
-                if selectedIndexes.isEmpty {
-                    Text(label)
-                } else {
+                FieldButtonLabel(label, hasValue: !selectedIndexes.isEmpty) {
                     selectionView(selection)
-                }
-                Spacer()
-                Image.Base.chevronDown.icon(.onSurfacePrimary)
-            }
-            .frame(minWidth: 0, maxWidth: .infinity)
-            .padding()
-            .background(
-                RoundedRectangle(
-                    cornerRadius: .xSmall,
-                    style: .continuous
-                )
-                .fill(Color.surfaceSecondary)
-                .overlay(
-                    RoundedRectangle(
-                        cornerRadius: .xSmall,
-                        style: .continuous
-                    )
-                    .stroke(
-                        theme.borderTextFields
-                            ? Color.border
-                            : Color.surfaceSecondary,
-                        lineWidth: CGFloat(theme.borderSize)
-                    )
-                )
-            )
-            .headline()
-            .foregroundColor(.onSurfacePrimary)
-            .sheet(isPresented: $showModal) {
-                #if os(iOS)
-                modal
-                    .presentationDetents(data.count < 4 ? [.medium, .large] : [.large])
-                    .presentationDragIndicator(.hidden)
-                #else
-                modal
-                #endif
-            }
-            .onChange(of: showModalBinding) { _, newValue in
-                if let newValue, newValue != showModal {
-                    showModal = newValue
+                } accessory: {
+                    Image.Base.chevronDown.icon(.onSurfacePrimary)
                 }
             }
-            .onChange(of: showModal) { _, newValue in
-                if showModalBinding != nil, showModalBinding != newValue {
-                    showModalBinding = newValue
-                }
+            .buttonStyle(.field)
+        }
+        .sheet(isPresented: $showModal) {
+            #if os(iOS)
+            modal
+                .presentationDetents(data.count < 4 ? [.medium, .large] : [.large])
+                .presentationDragIndicator(.hidden)
+            #else
+            modal
+            #endif
+        }
+        .onChange(of: showModalBinding) { _, newValue in
+            if let newValue, newValue != showModal {
+                showModal = newValue
+            }
+        }
+        .onChange(of: showModal) { _, newValue in
+            if showModalBinding != nil, showModalBinding != newValue {
+                showModalBinding = newValue
             }
         }
         .onAppear {
@@ -171,7 +150,7 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(
-                        "Close",
+                        Strings.close,
                         systemImage: "xmark",
                         role: .cancel,
                         action: {
@@ -199,12 +178,14 @@ public extension MultiSelect where ContentUnavailable == Never {
         _ label: String,
         _ data: Data,
         selection: Binding<Data>,
+        message: FieldMessage? = nil,
         activeModal: Binding<Bool?> = .constant(nil),
         @ViewBuilder content: @escaping (Data.Element, Bool) -> Content,
         @ViewBuilder selectionView: @escaping (Data) -> Selection,
         @ViewBuilder actions: @escaping () -> Actions
     ) {
         self.label = label
+        self.message = message
         self.data = data
         self.content = content
         self.selectionView = selectionView
@@ -220,12 +201,14 @@ public extension MultiSelect where Actions == Never {
         _ label: String,
         _ data: Data,
         selection: Binding<Data>,
+        message: FieldMessage? = nil,
         activeModal: Binding<Bool?> = .constant(nil),
         @ViewBuilder content: @escaping (Data.Element, Bool) -> Content,
         @ViewBuilder selectionView: @escaping (Data) -> Selection,
         @ViewBuilder contentUnavailable: () -> ContentUnavailable
     ) {
         self.label = label
+        self.message = message
         self.data = data
         self.content = content
         self.selectionView = selectionView
@@ -241,11 +224,13 @@ public extension MultiSelect where ContentUnavailable == Never, Actions == Never
         _ label: String,
         _ data: Data,
         selection: Binding<Data>,
+        message: FieldMessage? = nil,
         activeModal: Binding<Bool?> = .constant(nil),
         @ViewBuilder content: @escaping (Data.Element, Bool) -> Content,
         @ViewBuilder selectionView: @escaping (Data) -> Selection
     ) {
         self.label = label
+        self.message = message
         self.data = data
         self.content = content
         self.selectionView = selectionView

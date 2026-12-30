@@ -35,6 +35,8 @@ MultiSelect("Tags", options, selection: $tags) { item, _ in
 }
 ```
 
+Both fields take `message:` and follow `fieldLabelPosition(_:)`, like ``InputField``.
+
 ## Pickers Without a Field
 
 ``SelectPicker`` and ``MultiSelectPicker`` are the lists themselves, for your own navigation or

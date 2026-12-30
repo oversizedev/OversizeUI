@@ -36,7 +36,7 @@ public struct KeyboardToolbar<A: View>: View {
                 Button {
                     doneAction?()
                 } label: {
-                    Text("Done")
+                    Text(Strings.done)
                 }
                 .buttonStyle(.quaternary)
                 .controlBorderShape(.capsule)

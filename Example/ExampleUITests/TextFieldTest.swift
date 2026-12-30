@@ -26,6 +26,31 @@ final class TextFieldTest: BaseTest {
         XCTAssertEqual(field.value as? String, "Alexander")
     }
 
+    func testSubmitMovesFocusToTheNextField() {
+        let field: XCUIElement = app.textFields["nameField"].firstMatch
+        guard field.waitForExistence(timeout: 5) else {
+            XCTFail("nameField not found")
+            return
+        }
+        field.tap()
+        field.typeText("Alexander\n")
+        app.typeText("mail")
+
+        XCTAssertEqual(app.textFields["emailField"].firstMatch.value as? String, "mail")
+    }
+
+    func testRevealsPassword() {
+        let secureField: XCUIElement = app.secureTextFields["passwordField"].firstMatch
+        guard secureField.waitForExistence(timeout: 5) else {
+            XCTFail("passwordField not found")
+            return
+        }
+        app.buttons["Show password"].firstMatch.tap()
+
+        XCTAssertTrue(app.textFields["passwordField"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Hide password"].firstMatch.exists)
+    }
+
     func testHelperSwitchesToError() {
         let toggle: XCUIElement = app.buttons["toggleHelperButton"].firstMatch
         guard toggle.waitForExistence(timeout: 5) else {

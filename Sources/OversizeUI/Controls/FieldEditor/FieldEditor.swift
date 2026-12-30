@@ -69,7 +69,7 @@ public struct FieldEditor<Action: View>: View {
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Close", systemImage: "xmark", role: .cancel) {
+                Button(Strings.close, systemImage: "xmark", role: .cancel) {
                     dismiss()
                 }
                 .labelStyle(.toolbar)

@@ -24,7 +24,7 @@ struct SegmentedControlSelectionShape: View {
                 shape.strokeBorder(Color.onSurfaceSecondary, lineWidth: 2)
             } else {
                 shape
-                    .fill(Color.surfaceSecondary)
+                    .fill(style == .filled ? Color.surfaceTertiary : Color.surfaceSecondary)
                     .overlay(border)
             }
         case .accent:

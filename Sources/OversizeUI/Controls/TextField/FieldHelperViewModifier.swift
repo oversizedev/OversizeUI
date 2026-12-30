@@ -5,6 +5,7 @@
 
 import SwiftUI
 
+@available(*, deprecated, message: "Use FieldMessage")
 public enum FieldHelperStyle {
     case none
     case helperText
@@ -17,6 +18,7 @@ public enum FieldHelperStyle {
     }
 }
 
+@available(*, deprecated, message: "Pass message: to the field")
 public struct FieldHelperViewModifier: ViewModifier {
     @Environment(\.theme) private var theme: ThemeSettings
     @Environment(\.platform) private var platform: Platform
@@ -54,6 +56,7 @@ public struct FieldHelperViewModifier: ViewModifier {
     }
 }
 
+@available(*, deprecated, message: "Pass message: to the field")
 public extension View {
     func fieldHelper(_ text: Binding<String>, style: Binding<FieldHelperStyle>) -> some View {
         modifier(FieldHelperViewModifier(helperText: text, helperStyle: style))

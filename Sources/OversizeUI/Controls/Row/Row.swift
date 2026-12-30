@@ -148,7 +148,7 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
     @ViewBuilder
     private var premiumLabel: some View {
         if isPremiumOption, premiumStatus == false {
-            PremiumLabel(text: "Pro", size: .small)
+            PremiumLabel(size: .small)
                 .padding(.leading, .small)
         }
     }

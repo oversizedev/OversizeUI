@@ -7,13 +7,14 @@ import SwiftUI
 
 // swiftlint:disable all
 public struct Select<Element: Equatable, Content: View, Selection: View, Actions: View, ContentUnavailable: View>: View {
-    @Environment(\.theme) private var theme: ThemeSettings
+    @Environment(\.fieldLabelPosition) private var labelPosition: FieldLabelPosition
     public typealias Data = [Element]
 
     @Binding private var selection: Data.Element
     @Binding private var showModalBinding: Bool?
     private let data: Data
     private let label: String
+    private let message: FieldMessage?
     private let content: (Data.Element, Bool) -> Content
     private let contentUnavailable: ContentUnavailable?
     @State private var selectedIndex: Data.Index? = 0
@@ -26,6 +27,7 @@ public struct Select<Element: Equatable, Content: View, Selection: View, Actions
         _ label: String,
         _ data: Data,
         selection: Binding<Data.Element>,
+        message: FieldMessage? = nil,
         activeModal: Binding<Bool?> = .constant(nil),
         @ViewBuilder content: @escaping (Data.Element, Bool) -> Content,
         @ViewBuilder selectionView: @escaping (Data.Element) -> Selection,
@@ -33,6 +35,7 @@ public struct Select<Element: Equatable, Content: View, Selection: View, Actions
         @ViewBuilder contentUnavailable: () -> ContentUnavailable
     ) {
         self.label = label
+        self.message = message
         self.data = data
         self.content = content
         self.selectionView = selectionView
@@ -43,24 +46,24 @@ public struct Select<Element: Equatable, Content: View, Selection: View, Actions
     }
 
     public var body: some View {
-        Button {
-            if showModalBinding != nil {
-                showModalBinding?.toggle()
-            } else {
-                showModal.toggle()
-            }
-        } label: {
-            HStack(spacing: .zero) {
-                if isSelected, let index = selectedIndex, data.indices.contains(index) {
-                    selectionView(data[index])
+        FieldContainer(labelPosition == .adjacent ? label : nil, message: message) {
+            Button {
+                if showModalBinding != nil {
+                    showModalBinding?.toggle()
                 } else {
-                    Text(label)
+                    showModal.toggle()
                 }
-                Spacer()
-                Image.Base.chevronDown.icon(.onSurfacePrimary)
+            } label: {
+                FieldButtonLabel(label, hasValue: selectedElement != nil) {
+                    if let selectedElement {
+                        selectionView(selectedElement)
+                    }
+                } accessory: {
+                    Image.Base.chevronDown.icon(.onSurfacePrimary)
+                }
             }
+            .buttonStyle(.field)
         }
-        .buttonStyle(.field)
         .sheet(isPresented: $showModal) {
             NavigationStack {
                 #if os(iOS)
@@ -94,6 +97,11 @@ public struct Select<Element: Equatable, Content: View, Selection: View, Actions
         .onChange(of: selection) {
             updateSelectionState()
         }
+    }
+
+    private var selectedElement: Data.Element? {
+        guard isSelected, let selectedIndex, data.indices.contains(selectedIndex) else { return nil }
+        return data[selectedIndex]
     }
 
     private func updateSelectionState() {
@@ -140,7 +148,7 @@ public struct Select<Element: Equatable, Content: View, Selection: View, Actions
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(
-                    "Close",
+                    Strings.close,
                     systemImage: "xmark",
                     role: .cancel,
                     action: {
@@ -166,12 +174,14 @@ public extension Select where ContentUnavailable == Never {
         _ label: String,
         _ data: Data,
         selection: Binding<Data.Element>,
+        message: FieldMessage? = nil,
         activeModal: Binding<Bool?> = .constant(nil),
         @ViewBuilder content: @escaping (Data.Element, Bool) -> Content,
         @ViewBuilder selectionView: @escaping (Data.Element) -> Selection,
         @ViewBuilder actions: @escaping () -> Actions
     ) {
         self.label = label
+        self.message = message
         self.data = data
         self.content = content
         self.selectionView = selectionView
@@ -187,12 +197,14 @@ public extension Select where Actions == Never {
         _ label: String,
         _ data: Data,
         selection: Binding<Data.Element>,
+        message: FieldMessage? = nil,
         activeModal: Binding<Bool?> = .constant(nil),
         @ViewBuilder content: @escaping (Data.Element, Bool) -> Content,
         @ViewBuilder selectionView: @escaping (Data.Element) -> Selection,
         @ViewBuilder contentUnavailable: () -> ContentUnavailable
     ) {
         self.label = label
+        self.message = message
         self.data = data
         self.content = content
         self.selectionView = selectionView
@@ -208,11 +220,13 @@ public extension Select where ContentUnavailable == Never, Actions == Never {
         _ label: String,
         _ data: Data,
         selection: Binding<Data.Element>,
+        message: FieldMessage? = nil,
         activeModal: Binding<Bool?> = .constant(nil),
         @ViewBuilder content: @escaping (Data.Element, Bool) -> Content,
         @ViewBuilder selectionView: @escaping (Data.Element) -> Selection
     ) {
         self.label = label
+        self.message = message
         self.data = data
         self.content = content
         self.selectionView = selectionView

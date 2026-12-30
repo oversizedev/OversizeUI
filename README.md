@@ -72,21 +72,22 @@ import OversizeUI
 
 struct RootView: View {
     @State private var name = ""
-    @State private var helper = "We use this to greet you"
-    @State private var helperStyle: FieldHelperStyle = .helperText
+    @State private var isInvalid = false
 
     var body: some View {
         VStack(spacing: .medium) {
-            TextField("Enter your name", text: $name)
-                .textFieldStyle(.default)
-                .fieldHelper($helper, style: $helperStyle)
+            InputField(
+                "Enter your name",
+                text: $name,
+                message: isInvalid ? .error("Name is required") : .helper("We use this to greet you")
+            )
 
             Button("Get Started") {
                 guard name.isEmpty == false else {
-                    helper = "Name is required"
-                    helperStyle = .errorText
+                    isInvalid = true
                     return
                 }
+                isInvalid = false
                 print("Welcome, \(name)!")
             }
             .buttonStyle(.primary)
@@ -287,20 +288,22 @@ GridSelect(options, selection: $selected) { item, isSelected in
 .gridSelectStyle(SelectionOnlyGridSelectStyle())
 ```
 
-### TextField
+### InputField
 
-`fieldHelper` takes bindings, so the helper text and its style can change with validation. `FieldHelperStyle` is `.none`, `.helperText`, `.errorText` or `.successText`.
+One component for the label, prompt, message, secure entry and slots. `message` is `.helper`, `.error`, `.success` or `nil`.
 
 ```swift
 @State private var email = ""
-@State private var helper = "Enter a valid email"
-@State private var helperStyle: FieldHelperStyle = .helperText
 
-TextField("Email", text: $email)
-    .textFieldStyle(.default)
-    .fieldLabelPosition(.overInput)
-    .fieldHelper($helper, style: $helperStyle)
+InputField(
+    "Email",
+    text: $email,
+    message: email.isEmpty ? .helper("We will not share it") : nil
+)
+.fieldLabelPosition(.overInput)
 ```
+
+`DateField`, `Select`, `MultiSelect`, `URLField`, `PhoneField`, `PriceField` and `SegmentedControl` take the same `message:`.
 
 ### Row
 
@@ -387,7 +390,7 @@ Text("Elevated")
 | Rows | `Row`, `ListRow`, `ListButton`, `RowButton`, `RowTitle` |
 | Selection | `GridSelect`, `MultiSelect`, `Select`, `SegmentedControl`, `ColorSelector` (not watchOS/tvOS), `RadioPicker`, `SelectPicker`, `MultiSelectPicker` |
 | Toggles | `Checkbox`, `Radio`, `Switch` |
-| Fields | `TextField` styles, `TextFieldExtended`, `FieldEditor`, `DateField` (iOS), `PhoneField` (iOS), `PriceField`, `URLField`, `RatingPickerView`, `KeyboardToolbar` |
+| Fields | `InputField`, `TextField` style, `FieldEditor`, `DateField` (iOS), `PhoneField` (iOS), `PriceField`, `URLField`, `RatingPickerView`, `KeyboardToolbar` |
 | Feedback | `NoticeView`, `HUD`, `Snackbar`, `LoaderOverlayView`, `ContentView` |
 | Status | `EmptyStateView`, `ErrorView`, `SuccessView` |
 | Containers | `Surface`, `MaterialSurface` (iOS), `Background`, `Separator`, `TextBox` |

@@ -6,13 +6,25 @@
 import Combine
 import SwiftUI
 
+@available(*, deprecated, message: "Use InputField")
 public enum TextFieldPlaceholderPosition {
     case none
     case overField
     case insideField
     case standard
+
+    @available(*, deprecated, renamed: "insideField")
+    public static var insideFeield: TextFieldPlaceholderPosition {
+        .insideField
+    }
+
+    @available(*, deprecated, renamed: "standard")
+    public static var standart: TextFieldPlaceholderPosition {
+        .standard
+    }
 }
 
+@available(*, deprecated, message: "Use InputField")
 public struct TextFieldExtended: View {
     @Environment(\.theme) private var theme: ThemeSettings
 
@@ -46,6 +58,28 @@ public struct TextFieldExtended: View {
         self.trailingImage = trailingImage
         self.placeholderPosition = placeholderPosition
         self.secure = secure
+    }
+
+    public init(
+        _ placeholder: String,
+        text: Binding<String>,
+        helperText: Binding<String> = .constant(""),
+        helperStyle: Binding<FieldHelperStyle> = .constant(.none),
+        leadingImage: Image? = nil,
+        trallingImage: Image?,
+        placeholderPosition: TextFieldPlaceholderPosition = .overField,
+        secure: Bool = false
+    ) {
+        self.init(
+            placeholder,
+            text: text,
+            helperText: helperText,
+            helperStyle: helperStyle,
+            leadingImage: leadingImage,
+            trailingImage: trallingImage,
+            placeholderPosition: placeholderPosition,
+            secure: secure
+        )
     }
 
     public var body: some View {
@@ -130,33 +164,5 @@ public struct TextFieldExtended: View {
                 }
             }
         }
-    }
-}
-
-// swiftlint:disable all
-#Preview {
-    ScrollView {
-        VStack(spacing: 24) {
-            TextFieldExtended("Text", text: .constant("Text"))
-
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.helperText), leadingImage: Image.Base.calendar)
-
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.helperText), leadingImage: Image.Base.calendar)
-
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.errorText), leadingImage: Image.Base.calendar)
-
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.successText), leadingImage: Image.Base.calendar)
-
-            TextFieldExtended("Text", text: .constant("Текст"), placeholderPosition: .insideField)
-
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.helperText), leadingImage: Image.Base.calendar, placeholderPosition: .insideField)
-
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.helperText), leadingImage: Image.Base.calendar, placeholderPosition: .insideField)
-
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.errorText), leadingImage: Image.Base.calendar, placeholderPosition: .insideField)
-
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.successText), leadingImage: Image.Base.calendar, placeholderPosition: .insideField)
-
-        }.padding()
     }
 }

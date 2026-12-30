@@ -13,7 +13,8 @@ struct PhoneFieldDemo: View {
     var body: some View {
         DemoScreen {
             DemoSectionView("Phone field") {
-                PhoneField($phone)
+                PhoneField("Phone", phone: $phone)
+                    .fieldLabelPosition(.overInput)
                     .accessibilityIdentifier("phoneField")
             }
         }

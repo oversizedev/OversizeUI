@@ -8,9 +8,7 @@ import SwiftUI
 // swiftlint:disable identifier_name
 @available(iOS 15.0, macOS 14, tvOS 15.0, watchOS 9.0, *)
 public struct LabeledTextFieldStyle: TextFieldStyle {
-    @Environment(\.theme) private var theme: ThemeSettings
     @Environment(\.fieldLabelPosition) private var fieldPlaceholderPosition: FieldLabelPosition
-    @Environment(\.fieldPosition) private var fieldPosition: VerticalAlignment?
     @Environment(\.platform) private var platform: Platform
     @Environment(\.isLoading) private var isLoading: Bool
     @FocusState private var isFocused: Bool
@@ -49,7 +47,6 @@ public struct LabeledTextFieldStyle: TextFieldStyle {
                     .redacted(reason: isLoading ? .placeholder : [])
             }
             .background(fieldBackground)
-            .overlay(overlay)
         }
         .animation(.easeIn(duration: 0.10), value: text)
     }
@@ -58,15 +55,15 @@ public struct LabeledTextFieldStyle: TextFieldStyle {
         switch fieldPlaceholderPosition {
         case .default:
             #if os(macOS)
-            return .init(.xxSmall)
+            .init(.xxSmall)
             #else
-            return .init(.small)
+            .init(.small)
             #endif
         case .overInput:
             #if os(macOS)
-            return .init(.xSmall)
+            .init(.xSmall)
             #else
-            return .init(
+            .init(
                 top: .xxxSmall + .small,
                 leading: .small,
                 bottom: .xxxSmall + .small,
@@ -75,89 +72,23 @@ public struct LabeledTextFieldStyle: TextFieldStyle {
             #endif
         case .adjacent:
             #if os(macOS)
-            return .init(.zero)
+            .init(.zero)
             #else
-            return .init(.small)
+            .init(.small)
             #endif
         }
     }
 
     @ViewBuilder
     private var fieldBackground: some View {
-        switch fieldPosition {
-        case .top, .bottom, .center:
-            #if canImport(UIKit)
-            RoundedRectangleCorner(
-                radius: fieldRadius,
-                corners: backgroundShapeCorners
+        if platform != .macOS || fieldPlaceholderPosition != .adjacent {
+            FieldBackground(
+                fill: isFocused ? .surfacePrimary : .surfaceSecondary,
+                radius: platform == .macOS ? .xxSmall : .xSmall,
+                isFocused: isFocused
             )
-            .fill(isFocused ? Color.surfacePrimary : Color.surfaceSecondary)
-            #else
-            if fieldPlaceholderPosition != .adjacent {
-                RoundedRectangleCorner(
-                    radius: fieldRadius,
-                    corners: backgroundShapeCorners
-                )
-                .fill(isFocused ? Color.surfacePrimary : Color.surfaceSecondary)
-            }
-            #endif
-
-        default:
-            #if canImport(UIKit)
-            RoundedRectangle(
-                cornerRadius: fieldRadius,
-                style: .continuous
-            )
-            .fill(isFocused ? Color.surfacePrimary : Color.surfaceSecondary)
-            #else
-            if fieldPlaceholderPosition != .adjacent {
-                RoundedRectangle(
-                    cornerRadius: fieldRadius,
-                    style: .continuous
-                )
-                .fill(isFocused ? Color.surfacePrimary : Color.surfaceSecondary)
-            }
-            #endif
         }
     }
-
-    private var fieldRadius: CGFloat {
-        #if os(macOS)
-        return .xxSmall
-        #else
-        return .xSmall
-        #endif
-    }
-
-    #if canImport(UIKit)
-    private var backgroundShapeCorners: UIRectCorner {
-        switch fieldPosition {
-        case .top:
-            [.topLeft, .topRight]
-        case .bottom:
-            [.bottomLeft, .bottomRight]
-        case .center:
-            []
-        default:
-            [.allCorners]
-        }
-    }
-    #endif
-
-    #if canImport(AppKit)
-    private var backgroundShapeCorners: RectCorner {
-        switch fieldPosition {
-        case .top:
-            [.topLeft, .topRight]
-        case .bottom:
-            [.bottomLeft, .bottomRight]
-        case .center:
-            []
-        default:
-            [.allCorners]
-        }
-    }
-    #endif
 
     private var fieldOffset: CGFloat {
         switch fieldPlaceholderPosition {
@@ -168,44 +99,6 @@ public struct LabeledTextFieldStyle: TextFieldStyle {
             text.isEmpty && !isFocused ? -2 : text.isEmpty ? 0 : isFocused ? 9 : 7
             #else
             text.isEmpty ? 0 : 10
-            #endif
-        }
-    }
-
-    @ViewBuilder
-    private var overlay: some View {
-        switch fieldPosition {
-        case .top, .bottom, .center:
-            #if canImport(UIKit)
-            RoundedRectangleCorner(radius: fieldRadius, corners: backgroundShapeCorners)
-                .stroke(
-                    overlayBorderColor,
-                    lineWidth: isFocused ? 2 : CGFloat(theme.borderSize)
-                )
-            #elseif canImport(AppKit)
-            if fieldPlaceholderPosition != .adjacent {
-                RoundedRectangleCorner(radius: fieldRadius, corners: backgroundShapeCorners)
-                    .stroke(
-                        overlayBorderColor,
-                        lineWidth: isFocused ? 2 : CGFloat(theme.borderSize)
-                    )
-            }
-            #endif
-        default:
-            #if canImport(UIKit)
-            RoundedRectangle(
-                cornerRadius: fieldRadius,
-                style: .continuous
-            )
-            .stroke(overlayBorderColor, lineWidth: isFocused ? 2 : CGFloat(theme.borderSize))
-            #else
-            if fieldPlaceholderPosition != .adjacent {
-                RoundedRectangle(
-                    cornerRadius: fieldRadius,
-                    style: .continuous
-                )
-                .stroke(overlayBorderColor, lineWidth: isFocused ? 2 : CGFloat(theme.borderSize))
-            }
             #endif
         }
     }
@@ -242,16 +135,6 @@ public struct LabeledTextFieldStyle: TextFieldStyle {
                 .opacity(text.isEmpty ? 0 : 1)
         }
     }
-
-    private var overlayBorderColor: Color {
-        if isFocused {
-            Color.accentColor
-        } else if theme.borderTextFields {
-            Color.border
-        } else {
-            Color.clear
-        }
-    }
 }
 
 @available(iOS 15.0, macOS 14, tvOS 15.0, watchOS 9.0, *)
@@ -260,6 +143,7 @@ public extension TextFieldStyle where Self == LabeledTextFieldStyle {
         LabeledTextFieldStyle(placeholder: "", text: .constant(""))
     }
 
+    @available(*, deprecated, message: "Use InputField(_:text:prompt:message:)")
     static func placeholder(_ placeholder: String, text: Binding<String> = .constant("")) -> LabeledTextFieldStyle {
         LabeledTextFieldStyle(placeholder: placeholder, text: text)
     }

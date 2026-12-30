@@ -14,7 +14,8 @@ struct URLFieldDemo: View {
     var body: some View {
         DemoScreen {
             DemoSectionView("URL field") {
-                URLField(url: $url)
+                URLField("Website", url: $url, prompt: "https://example.com")
+                    .fieldLabelPosition(.overInput)
                     .accessibilityIdentifier("urlField")
             }
         }

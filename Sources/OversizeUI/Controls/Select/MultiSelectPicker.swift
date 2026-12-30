@@ -53,7 +53,7 @@ public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(
-                    "Close",
+                    Strings.close,
                     systemImage: "xmark",
                     role: .cancel,
                     action: {

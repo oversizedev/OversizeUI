@@ -15,14 +15,14 @@ public struct PremiumLabel: View {
     private let size: PremiumLabelSize
     private var isMonochrome = false
 
-    public init(text: String = "Pro", size: PremiumLabelSize = .medium) {
-        self.text = text
+    public init(text: String? = nil, size: PremiumLabelSize = .medium) {
+        self.text = text ?? Strings.pro
         self.size = size
         image = nil
     }
 
-    public init(image: Image, text: String = "Pro", size: PremiumLabelSize = .medium) {
-        self.text = text
+    public init(image: Image, text: String? = nil, size: PremiumLabelSize = .medium) {
+        self.text = text ?? Strings.pro
         self.size = size
         self.image = image
     }

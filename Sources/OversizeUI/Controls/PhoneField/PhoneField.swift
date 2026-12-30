@@ -13,19 +13,43 @@ import SwiftUI
 public struct PhoneField: View {
     @Binding private var phone: String
 
-    @State private var textFieldHelper: FieldHelperStyle = .none
+    private let label: String?
+    private let prompt: String
+    private let message: FieldMessage?
 
-    public init(_ phone: Binding<String>) {
+    public init(
+        _ label: String,
+        phone: Binding<String>,
+        prompt: String = "+1 (000) 000 0000",
+        message: FieldMessage? = nil
+    ) {
+        self.label = label
         _phone = phone
+        self.prompt = prompt
+        self.message = message
+    }
+
+    @available(*, deprecated, message: "Use PhoneField(_:phone:prompt:message:), which draws the label and the message")
+    public init(_ phone: Binding<String>) {
+        label = nil
+        _phone = phone
+        prompt = "+1 (000) 000 0000"
+        message = nil
     }
 
     public var body: some View {
-        TextField("+1 (000) 000 0000", text: $phone, onEditingChanged: { _ in
-            textFieldHelper = .none
-        }) {}
+        field
             .keyboardType(.phonePad)
-            .textContentType(.nickname)
-            .fieldHelper(.constant("Invalid Phone"), style: $textFieldHelper)
+            .textContentType(.telephoneNumber)
+    }
+
+    @ViewBuilder
+    private var field: some View {
+        if let label {
+            InputField(label, text: $phone, prompt: prompt, message: message)
+        } else {
+            TextField(prompt, text: $phone)
+        }
     }
 }
 
@@ -39,7 +63,7 @@ private struct PhoneFieldPreview: View {
     @State private var phone = ""
 
     var body: some View {
-        PhoneField($phone)
+        PhoneField("Phone", phone: $phone)
             .padding()
     }
 }

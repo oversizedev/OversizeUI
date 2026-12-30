@@ -115,7 +115,7 @@ public struct MonthYearPickerSheet: View {
 
             Separator()
 
-            Picker("Month", selection: $selectedMonth) {
+            Picker(Strings.month, selection: $selectedMonth) {
                 ForEach(availableMonths, id: \.self) { month in
                     Text(monthName(month))
                         .tag(month)
@@ -138,7 +138,7 @@ public struct MonthYearPickerSheet: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(
-                    "Close",
+                    Strings.close,
                     systemImage: "xmark",
                     role: .cancel,
                     action: {
@@ -154,7 +154,7 @@ public struct MonthYearPickerSheet: View {
 
             ToolbarItem(placement: .primaryAction) {
                 Button(
-                    "Done",
+                    Strings.done,
                     systemImage: "checkmark",
                     action: {
                         updateSelection()

@@ -14,7 +14,7 @@ struct PriceFieldDemo: View {
     var body: some View {
         DemoScreen {
             DemoSectionView("Price field") {
-                PriceField(amount: $amount, currency: .init("USD"))
+                PriceField("Price", amount: $amount, currency: .init("USD"))
                     .accessibilityIdentifier("priceField")
             }
         }

@@ -22,6 +22,15 @@ struct SelectDemo: View {
                 }
                 .accessibilityIdentifier("selectField")
             }
+
+            DemoSectionView("Label and message") {
+                Select("Select", items, selection: $selection, message: .error("Choose another option")) { item, _ in
+                    Text(item)
+                } selectionView: { selected in
+                    Text(selected)
+                }
+                .fieldLabelPosition(.adjacent)
+            }
         }
     }
 }

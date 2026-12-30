@@ -53,7 +53,7 @@ public struct SelectPicker<Element: Hashable, Content: View, Actions: View, Cont
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(
-                    "Close",
+                    Strings.close,
                     systemImage: "xmark",
                     role: .cancel,
                     action: {

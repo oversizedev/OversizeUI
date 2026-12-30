@@ -34,6 +34,7 @@ public struct FieldContainer<Content: View>: View {
             }
 
             content
+                .environment(\.isFieldInvalid, message?.isError == true)
 
             if let message, !message.text.isEmpty {
                 FieldMessageView(message)
@@ -42,6 +43,11 @@ public struct FieldContainer<Content: View>: View {
             }
         }
         .animation(.easeIn(duration: 0.15), value: message)
+        .onChange(of: message) { _, newValue in
+            if let newValue, newValue.isError {
+                AccessibilityNotification.Announcement(newValue.text).post()
+            }
+        }
     }
 
     private var captionOffset: CGFloat {

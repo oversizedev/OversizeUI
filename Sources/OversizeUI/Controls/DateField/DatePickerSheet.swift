@@ -64,7 +64,7 @@ public struct DatePickerSheet: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(
-                    "Close",
+                    Strings.close,
                     systemImage: "xmark",
                     role: .cancel,
                     action: {
@@ -80,7 +80,7 @@ public struct DatePickerSheet: View {
 
             ToolbarItem(placement: .primaryAction) {
                 Button(
-                    "Done",
+                    Strings.done,
                     systemImage: "checkmark",
                     action: {
                         selection = date

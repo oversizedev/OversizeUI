@@ -74,6 +74,7 @@ struct RootView: View {
 - ``ColorSelector``
 - ``GridSelect``
 - ``Icon``
+- ``InputField``
 - <doc:TextField>
 - ``Row``
 - ``SegmentedControl``
