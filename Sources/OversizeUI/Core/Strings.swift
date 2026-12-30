@@ -7,34 +7,34 @@ import SwiftUI
 
 enum Strings {
     static var close: String {
-        String(localized: "Close", bundle: .module)
+        String(localized: "Close", table: "Strings", bundle: .module)
     }
 
     static var done: String {
-        String(localized: "Done", bundle: .module)
+        String(localized: "Done", table: "Strings", bundle: .module)
     }
 
     static var date: String {
-        String(localized: "Date", bundle: .module)
+        String(localized: "Date", table: "Strings", bundle: .module)
     }
 
     static var month: String {
-        String(localized: "Month", bundle: .module)
+        String(localized: "Month", table: "Strings", bundle: .module)
     }
 
     static var pro: String {
-        String(localized: "Pro", bundle: .module)
+        String(localized: "Pro", table: "Strings", bundle: .module)
     }
 
     static var invalidURL: String {
-        String(localized: "Invalid URL", bundle: .module)
+        String(localized: "Invalid URL", table: "Strings", bundle: .module)
     }
 
     static var showPassword: String {
-        String(localized: "Show password", bundle: .module)
+        String(localized: "Show password", table: "Strings", bundle: .module)
     }
 
     static var hidePassword: String {
-        String(localized: "Hide password", bundle: .module)
+        String(localized: "Hide password", table: "Strings", bundle: .module)
     }
 }
