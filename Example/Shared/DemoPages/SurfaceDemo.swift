@@ -22,34 +22,51 @@ struct SurfaceDemo: View {
                 .surfaceStyle(.secondary)
             }
 
+            DemoSectionView("Title") {
+                Surface("Storage", subtitle: "12 of 50 GB") {
+                    Text("Content")
+                } trailing: {
+                    Text("24%")
+                }
+                .surfaceStyle(.secondary)
+            }
+
+            DemoSectionView("Rows") {
+                Surface {
+                    Row("Row", subtitle: "Row margins")
+                }
+                .surfaceContentRowMargins()
+                .surfaceBorderColor()
+            }
+
             DemoSectionView("Elevation") {
                 Surface {
                     Text("z1")
                 }
-                .elevation(.z1)
+                .surfaceElevation(.z1)
 
                 Surface {
                     Text("z2")
                 }
-                .elevation(.z2)
+                .surfaceElevation(.z2)
 
                 Surface {
                     Text("z4")
                 }
-                .elevation(.z4)
+                .surfaceElevation(.z4)
             }
 
             DemoSectionView("Modifier") {
                 Text("Applied with .surface()")
                     .surface()
-                    .elevation(.z2)
+                    .surfaceElevation(.z2)
             }
 
             DemoSectionView("Margins and radius") {
                 Surface {
                     Text("No margins, no radius")
                 }
-                .controlRadius(.zero)
+                .surfaceRadius(.zero)
                 .surfaceContentMargins(.zero)
             }
         }
