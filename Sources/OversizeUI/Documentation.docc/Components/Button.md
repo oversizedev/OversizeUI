@@ -24,9 +24,31 @@ VStack {
 
 ```swift
 Button("Continue") {}
-    .buttonStyle(.primary(infinityWidth: true))
+    .buttonStyle(.primary)
+    .buttonWidth(.fill)
     .controlSize(.large)
     .accent()
+```
+
+`buttonWidth(_:)` takes `.fill` or `.fit` and applies to every button inside the view. Without it a
+`.regular` button fills the width and other sizes fit the title.
+
+## Icon and Title
+
+`labelStyle(.button)` sets the spacing and scales ``Icon`` with the control size.
+
+```swift
+Button {} label: {
+    Label {
+        Text("Search")
+    } icon: {
+        Icon(Image.Base.search)
+            .iconColor(.onPrimary)
+    }
+}
+.buttonStyle(.primary)
+.labelStyle(.button)
+.accent()
 ```
 
 ## Shape, Border, Elevation
@@ -38,6 +60,9 @@ Button("Filter") {}
     .bordered()
     .elevation(.z2)
 ```
+
+> Important: On iOS 26, macOS 26 and later buttons are always Liquid Glass capsules.
+> `controlBorderShape(_:)`, `bordered()` and `elevation(_:)` act on earlier systems only.
 
 ## Loading
 

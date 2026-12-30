@@ -27,7 +27,7 @@ public struct IconButtonStyle: ButtonStyle {
             configuration.label
                 .body(.semibold)
                 .opacity(isLoading ? 0 : 1)
-                .foregroundColor(foregroundColor(for: configuration.role).opacity(foregroundOpacity))
+                .foregroundColor(palette(for: configuration.role).foreground.opacity(foregroundOpacity))
                 .padding(padding)
                 .if(type != .quaternary, then: {
                     $0
@@ -43,7 +43,7 @@ public struct IconButtonStyle: ButtonStyle {
             configuration.label
                 .body(.semibold)
                 .opacity(isLoading ? 0 : 1)
-                .foregroundColor(foregroundColor(for: configuration.role).opacity(foregroundOpacity))
+                .foregroundColor(palette(for: configuration.role).foreground.opacity(foregroundOpacity))
                 .padding(padding)
                 .background(background(for: configuration.role))
                 .overlay(loadingView(for: configuration.role))
@@ -56,7 +56,7 @@ public struct IconButtonStyle: ButtonStyle {
     private func background(for role: ButtonRole?) -> some View {
         if type != .quaternary {
             Circle()
-                .fill(backgroundColor(for: role)
+                .fill(palette(for: role).background
                     .opacity(backgroundOpacity))
                 .overlay {
                     Capsule()
@@ -66,91 +66,35 @@ public struct IconButtonStyle: ButtonStyle {
         }
     }
 
-    /// Parameters
-    private func backgroundColor(for role: ButtonRole?) -> Color {
-        switch type {
-        case .primary:
-            switch role {
-            case .some(.destructive): Color.error
-            case .some(.cancel): Color.accent
-            default:
-                if isAccent {
-                    Color.accent
-                } else {
-                    Color.primary
-                }
-            }
-        case .secondary:
-            Color.surfacePrimary
-        case .tertiary:
-            Color.surfaceSecondary
-        case .quaternary:
-            Color.clear
-        }
-    }
-
-    private func foregroundColor(for role: ButtonRole?) -> Color {
-        switch type {
-        case .primary:
-            switch role {
-            case .some(.destructive), .some(.cancel): Color.onPrimary
-            default:
-                if isAccent {
-                    Color.onPrimary
-                } else {
-                    Color.backgroundPrimary
-                }
-            }
-        case .secondary, .quaternary:
-            switch role {
-            case .some(.destructive): Color.error
-            case .some(.cancel): Color.accent
-            default:
-                if isAccent {
-                    Color.accent
-                } else {
-                    Color.onSurfacePrimary
-                }
-            }
-        case .tertiary:
-            switch role {
-            case .some(.destructive): Color.error
-            case .some(.cancel): Color.onSurfacePrimary
-            default:
-                if isAccent {
-                    Color.accent
-                } else {
-                    Color.onSurfacePrimary
-                }
-            }
-        }
+    private func palette(for role: ButtonRole?) -> ButtonPalette {
+        ButtonPalette(type: type, role: role, isAccent: isAccent)
     }
 
     @ViewBuilder
     private func loadingView(for role: ButtonRole?) -> some View {
         if isLoading {
             ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: foregroundColor(for: role)))
+                .progressViewStyle(CircularProgressViewStyle(tint: palette(for: role).foreground))
         }
     }
 
     private var padding: CGFloat {
         #if os(tvOS)
-        return .medium
+        .medium
         #else
         switch controlSize {
         case .mini:
-            return .xxxSmall
+            .xxxSmall
         case .small:
-            return .xxSmall
+            .xxSmall
         case .regular:
-            return .xSmall
+            .xSmall
         case .large:
-            return .small
+            .small
         case .extraLarge:
-            return .medium
+            .medium
         @unknown default:
-            return .zero
+            .zero
         }
         #endif
     }

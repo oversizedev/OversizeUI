@@ -23,6 +23,33 @@ struct ButtonsDemo: View {
                     .buttonStyle(.quaternary)
             }
 
+            DemoSectionView("Width") {
+                Button("Fit") {}
+                    .buttonStyle(.primary)
+                    .buttonWidth(.fit)
+                    .accessibilityIdentifier("fitButton")
+
+                Button("Fill") {}
+                    .buttonStyle(.primary)
+                    .buttonWidth(.fill)
+                    .controlSize(.small)
+                    .accessibilityIdentifier("fillButton")
+            }
+
+            DemoSectionView("Icon and title") {
+                Button {} label: {
+                    Label {
+                        Text("Search")
+                    } icon: {
+                        Icon(Image.Base.search)
+                            .iconColor(.onPrimary)
+                    }
+                }
+                .buttonStyle(.primary)
+                .labelStyle(.button)
+                .accent()
+            }
+
             DemoSectionView("Accent") {
                 Button("Accent primary") {}
                     .buttonStyle(.primary)

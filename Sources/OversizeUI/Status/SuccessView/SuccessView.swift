@@ -125,7 +125,7 @@ public struct SuccessView<C: View, A: View>: View {
         subtitle: "Your operation completed successfully.",
         actions: {
             Button("Continue") {}
-                .buttonStyle(.primary(infinityWidth: true))
+                .buttonStyle(.primary).buttonWidth(.fill)
                 .accent()
                 .elevation(.z2)
         }

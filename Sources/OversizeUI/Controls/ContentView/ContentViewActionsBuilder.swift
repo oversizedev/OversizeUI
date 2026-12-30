@@ -13,16 +13,16 @@ public struct ContentViewActionsBuilder {
 
     @MainActor
     public static func buildBlock(_ v1: some View) -> some View {
-        v1.buttonStyle(.primary(infinityWidth: true))
+        v1.buttonStyle(.primary).buttonWidth(.fill)
             .accent()
     }
 
     @MainActor
     public static func buildBlock(_ v1: some View, _ v2: some View) -> some View {
         VStack(spacing: .small) {
-            v1.buttonStyle(.primary(infinityWidth: true))
+            v1.buttonStyle(.primary).buttonWidth(.fill)
                 .accent()
-            v2.buttonStyle(.secondary(infinityWidth: true))
+            v2.buttonStyle(.secondary).buttonWidth(.fill)
                 .accent()
         }
     }
@@ -30,11 +30,11 @@ public struct ContentViewActionsBuilder {
     @MainActor
     public static func buildBlock(_ v1: some View, _ v2: some View, _ v3: some View) -> some View {
         VStack(spacing: .small) {
-            v1.buttonStyle(.primary(infinityWidth: true))
+            v1.buttonStyle(.primary).buttonWidth(.fill)
                 .accent()
-            v2.buttonStyle(.secondary(infinityWidth: true))
+            v2.buttonStyle(.secondary).buttonWidth(.fill)
                 .accent()
-            v3.buttonStyle(.tertiary(infinityWidth: true))
+            v3.buttonStyle(.tertiary).buttonWidth(.fill)
                 .accent()
         }
     }
