@@ -28,6 +28,22 @@ VStack {
 }
 ```
 
+A single trailing closure is the leading slot. Name `trailing:` explicitly.
+
+## Leading Size
+
+An ``Icon`` keeps its icon size. An `Image` is a picture: it is scaled to 24 pt, or to 48 pt when the
+row has a subtitle (20 and 40 pt on macOS). Set the size explicitly to get the same result for both:
+
+```swift
+Row("Calendar", subtitle: "Sync events") {
+    Icon(Image.Base.calendar)
+}
+.rowLeadingSize(32)
+```
+
+> Important: Use ``Icon`` for icons. A bare `Image.Base.calendar` in a row with a subtitle grows to 48 pt.
+
 ## Modifiers
 
 These are methods of ``Row``, so call them before environment modifiers.

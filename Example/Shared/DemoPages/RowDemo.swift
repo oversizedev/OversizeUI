@@ -31,6 +31,18 @@ struct RowDemo: View {
                 }
             }
 
+            DemoSectionView("Leading size") {
+                Row("Image", subtitle: "32 pt") {
+                    Image.Base.calendar
+                }
+                .rowLeadingSize(32)
+
+                Row("Icon", subtitle: "32 pt") {
+                    Icon(Image.Base.calendar)
+                }
+                .rowLeadingSize(32)
+            }
+
             DemoSectionView("Navigatable") {
                 Row("Tappable row", subtitle: "Shows a chevron") {}
                     .navigatable()
