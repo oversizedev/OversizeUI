@@ -98,19 +98,6 @@ ListRow("Calendar", leading: {
 })
 ```
 
-## Migration
-
-`IconDeprecated` and the `IconsNames` enum are deprecated. Replace name-based lookups with the
-`Image.Base` catalogue:
-
-```swift
-// Before
-IconDeprecated(.settings)
-
-// After
-Icon(Image.Base.setting)
-```
-
 ## See Also
 
 - <doc:Icons>

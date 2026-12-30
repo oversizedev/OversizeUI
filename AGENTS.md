@@ -14,7 +14,6 @@ package (Swift tools 6.1). Minimum platforms: iOS 18, macOS 15, tvOS 18, watchOS
   - `Status/` `EmptyStateView`, `ErrorView`, `SuccessView`.
   - `Core/` design tokens, theming, environment keys, view modifiers.
   - `Shapes/` and `Extensions/` drawing primitives and SwiftUI conveniences.
-  - `Deprecated/` superseded APIs kept as shims; do not build on them.
   - `Resources/` asset catalogs.
   - `Documentation.docc/` DocC articles, published to GitHub Pages.
 - `Templates/` SwiftGen templates for the asset code.

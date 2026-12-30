@@ -18,14 +18,6 @@ public struct ControlMargin: Sendable {
         trailing = length
     }
 
-    @available(*, deprecated, message: "Set paddings with Edges")
-    public init(horizontal: CGFloat, vertical: CGFloat) {
-        top = vertical
-        leading = horizontal
-        bottom = vertical
-        trailing = horizontal
-    }
-
     public init(_ edges: Edge.Set, _ length: CGFloat) {
         switch edges {
         case .horizontal:

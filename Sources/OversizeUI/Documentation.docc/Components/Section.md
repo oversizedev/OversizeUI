@@ -125,28 +125,6 @@ ListLayout("Settings") {
 }
 ```
 
-## Migration
-
-`SectionView` is superseded by native `Section` inside a layout:
-
-```swift
-// Before
-SectionView("Account Settings") {
-    VStack(spacing: .small) {
-        Row("Profile")
-        Row("Privacy")
-    }
-}
-
-// After
-Layout {
-    Section("Account Settings") {
-        Row("Profile")
-        Row("Privacy")
-    }
-}
-```
-
 ## Topics
 
 ### Layouts

@@ -93,17 +93,15 @@ public struct TextFieldExtended: View {
                     }
 
                     if helperStyle == .errorText {
-                        Image("alert-circle", bundle: .module)
-                            .renderingMode(.template)
-                            .foregroundColor(Color.error)
-                            .frame(width: 20, height: 20)
+                        Icon(Image.Base.Exclamationmark.circle)
+                            .iconColor(Color.error)
+                            .iconSize(custom: 20)
                     }
 
                     if helperStyle == .sussesText {
-                        Image("check", bundle: .module)
-                            .renderingMode(.template)
-                            .foregroundColor(Color.success)
-                            .frame(width: 20, height: 20)
+                        Icon(Image.Base.check)
+                            .iconColor(Color.success)
+                            .iconSize(custom: 20)
                     }
                 }
 
