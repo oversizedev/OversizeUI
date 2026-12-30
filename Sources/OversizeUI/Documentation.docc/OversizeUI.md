@@ -76,7 +76,7 @@ struct RootView: View {
 - ``Icon``
 - <doc:TextField>
 - ``Row``
-- <doc:SegmentedControl>
+- ``SegmentedControl``
 - ``Select``
 - ``Surface``
 - ``NoticeView``

@@ -55,4 +55,4 @@ SelectPicker("Size", ["S", "M", "L"], selection: $size) { item, _ in
 ## See Also
 
 - ``GridSelect``
-- <doc:SegmentedControl>
+- ``SegmentedControl``

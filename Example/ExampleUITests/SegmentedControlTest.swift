@@ -24,7 +24,21 @@ final class SegmentedControlTest: BaseTest {
 
         segment.tap()
 
-        XCTAssertTrue(segment.exists)
+        XCTAssertTrue(segment.isSelected)
         XCTAssertTrue(app.navigationBars[controlName].exists)
+    }
+
+    func testFollowsExternalSelection() {
+        let button: XCUIElement = app.buttons["selectThreeButton"].firstMatch
+        guard button.waitForExistence(timeout: 5) else {
+            XCTFail("selectThreeButton not found")
+            return
+        }
+        XCTAssertTrue(app.buttons["One"].firstMatch.isSelected)
+
+        button.tap()
+
+        XCTAssertTrue(app.buttons["Three"].firstMatch.isSelected)
+        XCTAssertFalse(app.buttons["One"].firstMatch.isSelected)
     }
 }

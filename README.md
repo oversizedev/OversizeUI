@@ -338,13 +338,14 @@ ListRow("Calendar", subtitle: "Sync your events", leading: {
 @State private var selectedView = "List"
 let options = ["List", "Grid", "Card"]
 
-SegmentedPickerSelector(options, selection: $selectedView) { option, _ in
+SegmentedControl(options, selection: $selectedView) { option in
     Text(option)
 }
-.segmentedControlStyle(IslandSegmentedControlStyle())
+.segmentedControlStyle(.island)
+.segmentedControlSelection(.accent)
 ```
 
-Other styles: `SelectionOnlySegmentedControlStyle()`, `ScrollSegmentedControlStyle()`, `.onlySelection(selected:)`, `.islandScroll(selected:)`.
+Styles: `.filled`, `.plain`, `.island`. Selection: `.raised`, `.gray`, `.accent`. Layout (`segmentedControlLayout`): `.fill`, `.leading`, `.scroll`.
 
 ### Select
 
@@ -384,7 +385,7 @@ Text("Elevated")
 | Layouts | `Layout`, `ListLayout`, `CoverLayout`, `ListCoverLayout`, `CalendarLayout` (iOS), `ListSection`, `ListSectionHeader`, `ListSectionFooter` |
 | Buttons | `.primary`, `.secondary`, `.tertiary`, `.quaternary`, `.row`, `.field`, `.scale`, `DottedButtonStyle`, `IconButtonStyle` |
 | Rows | `Row`, `ListRow`, `ListButton`, `RowButton`, `RowTitle` |
-| Selection | `GridSelect`, `MultiSelect`, `Select`, `SegmentedPickerSelector`, `ColorSelector` (not watchOS/tvOS), `RadioPicker`, `SelectPicker`, `MultiSelectPicker` |
+| Selection | `GridSelect`, `MultiSelect`, `Select`, `SegmentedControl`, `ColorSelector` (not watchOS/tvOS), `RadioPicker`, `SelectPicker`, `MultiSelectPicker` |
 | Toggles | `Checkbox`, `Radio`, `Switch` |
 | Fields | `TextField` styles, `TextFieldExtended`, `FieldEditor`, `DateField` (iOS), `PhoneField` (iOS), `PriceField`, `URLField`, `RatingPickerView`, `KeyboardToolbar` |
 | Feedback | `NoticeView`, `HUD`, `Snackbar`, `LoaderOverlayView`, `ContentView` |

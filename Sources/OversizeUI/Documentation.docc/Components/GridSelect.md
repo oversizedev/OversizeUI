@@ -38,4 +38,4 @@ GridSelect([1, 2, 3], selection: $selection) { item, _ in
 ## See Also
 
 - ``Select``
-- <doc:SegmentedControl>
+- ``SegmentedControl``
