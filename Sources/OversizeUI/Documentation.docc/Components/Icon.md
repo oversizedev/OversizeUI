@@ -1,4 +1,8 @@
-# Icon
+# ``OversizeUI/Icon``
+
+@Metadata {
+    @DocumentationExtension(mergeBehavior: override)
+}
 
 A themed icon that renders either a bundled asset or an SF Symbol.
 
@@ -25,7 +29,7 @@ SwiftGen. Names are camel-cased asset names:
 ```swift
 Icon(Image.Base.heart)
 Icon(Image.Base.search)
-Icon(Image.Base.chevronRight)
+Icon(Image.Base.arrowDown)
 Icon(Image.Base.notification)
 ```
 
@@ -107,9 +111,6 @@ IconDeprecated(.settings)
 Icon(Image.Base.setting)
 ```
 
-## Topics
+## See Also
 
-### Modifiers
-
-- ``SwiftUI/View/iconSize(_:)``
-- ``SwiftUI/View/iconColor(_:)``
+- <doc:Icons>

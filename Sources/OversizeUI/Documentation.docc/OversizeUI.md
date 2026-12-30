@@ -9,7 +9,7 @@ OversizeUI is a comprehensive SwiftUI component library that provides production
 ### Key Features
 
 - **Complete Design System**: Cohesive visual language with customizable themes
-- **Accessibility First**: WCAG 2.1 compliant with built-in accessibility features  
+- **Native Accessibility**: Built on SwiftUI controls, so VoiceOver and Dynamic Type work as usual
 - **Dark Mode Support**: Native dark theme support with automatic color adaptation
 - **Multi-Platform**: iOS, macOS, tvOS, watchOS, and visionOS support
 - **Highly Customizable**: Flexible theming system with extensive customization options
@@ -21,7 +21,7 @@ OversizeUI is a comprehensive SwiftUI component library that provides production
 import SwiftUI
 import OversizeUI
 
-struct ContentView: View {
+struct RootView: View {
     @State private var name = ""
     @State private var helper = "We use this to greet you"
     @State private var helperStyle: FieldHelperStyle = .helperText
@@ -60,30 +60,34 @@ struct ContentView: View {
 
 ### Layouts
 
-- <doc:Layout>
-- <doc:ListLayout>
-- <doc:CoverLayout>
-- <doc:ListCoverLayout>
-- <doc:CalendarLayout>
+- ``Layout``
+- ``ListLayout``
+- ``CoverLayout``
+- ``ListCoverLayout``
+- ``CalendarLayout``
 - <doc:Section>
 
 ### Interface Components
 
-- <doc:Avatar>
+- ``Avatar``
 - <doc:Button>
-- <doc:ColorSelector>
-- <doc:GridSelect>
-- <doc:Icon>
+- ``ColorSelector``
+- ``GridSelect``
+- ``Icon``
 - <doc:TextField>
-- <doc:Row>
+- ``Row``
 - <doc:SegmentedControl>
-- <doc:Select>
-- <doc:Surface>
-- <doc:NoticeView>
+- ``Select``
+- ``Surface``
+- ``NoticeView``
+- <doc:Fields>
+- <doc:Toggles>
+- <doc:Feedback>
+- <doc:Elements>
 
 ### Design System
 
-- <doc:Typography>
+- ``Typography``
 - <doc:Colors>
 - <doc:Spacing>
 - <doc:Icons>

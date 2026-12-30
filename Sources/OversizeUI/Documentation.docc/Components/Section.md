@@ -8,9 +8,8 @@ Sections in OversizeUI are plain SwiftUI `Section`s. ``Layout`` reads them and a
 system's titles, separators, borders and backgrounds, so there is no bespoke section type to
 learn — the styling comes from modifiers.
 
-> Availability: section styling applies inside ``Layout``, ``CoverLayout`` and ``CalendarLayout``,
-> which require iOS 18, macOS 15, tvOS 18, watchOS 11 or visionOS 2. In ``ListLayout`` and
-> ``ListCoverLayout``, use ``ListSection``.
+> Note: Section styling applies inside ``Layout``, ``CoverLayout`` and ``CalendarLayout``. In
+> ``ListLayout`` and ``ListCoverLayout``, use ``ListSection``.
 
 ## Basic Usage
 

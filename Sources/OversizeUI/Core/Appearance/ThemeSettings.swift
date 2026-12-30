@@ -56,6 +56,6 @@ public class ThemeSettings: ObservableObject, @unchecked Sendable {
 
     public let themes: [Theme] = [
         Theme(id: 0, name: "Black", accentColor: .primary),
-        Theme(id: 0, name: "Blue", accentColor: .accent),
+        Theme(id: 1, name: "Blue", accentColor: .accent),
     ]
 }

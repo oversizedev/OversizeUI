@@ -208,13 +208,13 @@ public extension View {
 
     func surface(_ elevation: Elevation) -> some View {
         Surface { self }
-            .elevation(elevation)
+            .surfaceElevation(elevation)
     }
 
     func surface(_ elevation: Elevation, background: SurfaceStyle) -> some View {
         Surface { self }
             .surfaceStyle(background)
-            .elevation(elevation)
+            .surfaceElevation(elevation)
     }
 }
 
