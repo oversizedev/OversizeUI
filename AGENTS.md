@@ -44,8 +44,8 @@ package (Swift tools 6.1). Minimum platforms: iOS 18, macOS 15, tvOS 18, watchOS
 - No `+` in new file names.
 - Use design tokens: `Space` for spacing, `Elevation` (`.z0`–`.z4`) for shadows, semantic `Color`
   members, typography modifiers such as `.title2()` and `.body()`.
-- Read the theme with `@Environment(\.theme)`. `ThemeSettings` is an `ObservableObject` marked
-  `@unchecked Sendable`; do not add new `@unchecked Sendable` types.
+- Read the theme with `@Environment(\.theme)`. `ThemeSettings` is a value type over `UserDefaults`
+  tracked with Observation through `@ThemeValue`; do not add `@unchecked Sendable` types.
 - Configure components with environment keys from `Core/EnvironmentKeys/`
   (`XYZEnvironment.swift` holds the key, its values and the view modifier).
 - Guard platform differences with `#if os(...)`. macOS defaults to visible borders and a smaller

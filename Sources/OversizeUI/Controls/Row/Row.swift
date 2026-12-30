@@ -29,10 +29,8 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
 
     private var isPremiumOption = false
 
-    private var iconBackgroundColor: Color?
-
-    private var сlearButtonStyle: RowClearIconStyle = .default
-    private var сlearAction: (() -> Void)?
+    private var clearButtonStyle: RowClearIconStyle = .default
+    private var clearAction: (() -> Void)?
 
     private var leadingSpace: CGFloat = .small
 
@@ -86,7 +84,7 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
                     #endif
             }
 
-            сlearButton
+            clearButton
 
             trailingLabel
                 .padding(.leading, .xxSmall)
@@ -130,17 +128,17 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
     }
 
     @ViewBuilder
-    private var сlearButton: some View {
-        if сlearAction != nil {
+    private var clearButton: some View {
+        if clearAction != nil {
             Button {
-                сlearAction?()
+                clearAction?()
             } label: {
                 ZStack {
                     Image.Base.Close.mini.icon(.onSurfaceTertiary)
                         .background(
                             RoundedRectangle(cornerRadius: .small, style: .continuous)
                                 .fillSurfaceSecondary()
-                                .opacity(сlearButtonStyle == .onSurface ? 1 : 0)
+                                .opacity(clearButtonStyle == .onSurface ? 1 : 0)
                         )
                 }
             }
@@ -203,16 +201,15 @@ public extension Row {
         return control
     }
 
-    func rowIconBackgroundColor(_ color: Color?) -> Row {
-        var control = self
-        control.iconBackgroundColor = color
-        return control
+    @available(*, deprecated, message: "Has no effect. Use iconOnSurface(_:surfaceColor:) on the leading icon")
+    func rowIconBackgroundColor(_: Color?) -> Row {
+        self
     }
 
     func rowClearButton(style: RowClearIconStyle = .default, action: (() -> Void)?) -> Row {
         var control = self
-        control.сlearButtonStyle = style
-        control.сlearAction = action
+        control.clearButtonStyle = style
+        control.clearAction = action
         return control
     }
 
@@ -230,12 +227,12 @@ public extension Row {
 }
 
 public extension View {
-    func rowOnSurface(_ elevation: Elevation = .z4, backgroundColor: Color? = nil) -> some View {
+    func rowOnSurface(_ elevation: Elevation = .z0, backgroundColor: Color? = nil) -> some View {
         Surface {
             self.rowContentMargins(.zero)
         }
         .surfaceBackgroundColor(backgroundColor)
-        .elevation(elevation)
+        .surfaceElevation(elevation)
     }
 }
 

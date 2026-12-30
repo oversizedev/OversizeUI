@@ -104,7 +104,7 @@ Apply a theme once, at the root of your app:
 ```swift
 @main
 struct MyApp: App {
-    @StateObject private var theme = ThemeSettings()
+    private let theme = ThemeSettings()
 
     var body: some Scene {
         WindowGroup {
@@ -289,7 +289,7 @@ GridSelect(options, selection: $selected) { item, isSelected in
 
 ### TextField
 
-`fieldHelper` takes bindings, so the helper text and its style can change with validation. `FieldHelperStyle` is `.none`, `.helperText`, `.errorText` or `.sussesText` (spelled this way in the API).
+`fieldHelper` takes bindings, so the helper text and its style can change with validation. `FieldHelperStyle` is `.none`, `.helperText`, `.errorText` or `.successText`.
 
 ```swift
 @State private var email = ""

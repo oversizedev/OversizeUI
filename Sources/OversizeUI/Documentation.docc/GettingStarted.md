@@ -37,7 +37,7 @@ Hold one ``ThemeSettings`` at app scope and pass that instance to `theme(_:)`:
 ```swift
 @main
 struct MyApp: App {
-    @StateObject private var theme = ThemeSettings()
+    private let theme = ThemeSettings()
 
     var body: some Scene {
         WindowGroup {

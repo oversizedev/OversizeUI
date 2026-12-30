@@ -1,0 +1,59 @@
+//
+// Copyright © 2026 Alexander Romanov
+// ThemeSettingsTests.swift, created on 31.12.2026
+//
+
+import Observation
+@testable import OversizeUI
+import SwiftUI
+import Synchronization
+import Testing
+
+@Suite(.serialized)
+struct ThemeSettingsTests {
+    @Test
+    func changeInOneInstanceNotifiesReadersOfAnother() {
+        let initial = ThemeSettings().fontTitle
+        defer { ThemeSettings().fontTitle = initial }
+        let isNotified = Atomic(false)
+
+        withObservationTracking {
+            _ = ThemeSettings().fontTitle
+        } onChange: {
+            isNotified.store(true, ordering: .relaxed)
+        }
+        ThemeSettings().fontTitle = .serif
+
+        let wasNotified = isNotified.load(ordering: .relaxed)
+        #expect(wasNotified)
+        #expect(ThemeSettings().fontTitle == .serif)
+    }
+
+    @Test
+    func changeOfAnotherSettingDoesNotNotify() {
+        let initial = ThemeSettings().borderSize
+        defer { ThemeSettings().borderSize = initial }
+        let isNotified = Atomic(false)
+
+        withObservationTracking {
+            _ = ThemeSettings().fontParagraph
+        } onChange: {
+            isNotified.store(true, ordering: .relaxed)
+        }
+        ThemeSettings().borderSize = 2
+
+        let wasNotified = isNotified.load(ordering: .relaxed)
+        #expect(!wasNotified)
+    }
+
+    @Test
+    func projectedBindingWritesTheStoredValue() {
+        let initial = ThemeSettings().borderSurface
+        defer { ThemeSettings().borderSurface = initial }
+
+        ThemeSettings().$borderSurface.wrappedValue = !initial
+
+        #expect(ThemeSettings().borderSurface == !initial)
+        #expect(UserDefaults.standard.bool(forKey: ThemeSettingsNames.borderSurface) == !initial)
+    }
+}

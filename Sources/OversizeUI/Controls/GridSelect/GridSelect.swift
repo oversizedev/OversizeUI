@@ -75,7 +75,7 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
                                 )
                                 : nil)
                     }
-                    .background(getUnselection(unselectionStyle: style.unseletionStyle))
+                    .background(getUnselection(unselectionStyle: style.unselectionStyle))
 
                 })
                 .background(GeometryReader { proxy in
@@ -98,14 +98,14 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
 
     private var itemBackground: some View {
         ZStack {
-            getSelection(selectionStyle: style.seletionStyle)
+            getSelection(selectionStyle: style.selectionStyle)
             getSelectionIcon(icon: style.icon)
             selectionView()
         }
     }
 
     @ViewBuilder
-    private func getSelection(selectionStyle: GridSelectSeletionStyle) -> some View {
+    private func getSelection(selectionStyle: GridSelectSelectionStyle) -> some View {
         switch selectionStyle {
         case .shadowSurface:
             RoundedRectangle(
@@ -142,7 +142,7 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
     }
 
     @ViewBuilder
-    private func getUnselection(unselectionStyle: GridSelectUnseletionStyle) -> some View {
+    private func getUnselection(unselectionStyle: GridSelectUnselectionStyle) -> some View {
         switch unselectionStyle {
         case .clean:
             EmptyView()
@@ -168,7 +168,7 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
     }
 
     @ViewBuilder
-    private func getSelectionIcon(icon: GridSelectSeletionIconStyle) -> some View {
+    private func getSelectionIcon(icon: GridSelectSelectionIconStyle) -> some View {
         switch icon {
         case .none:
             EmptyView()

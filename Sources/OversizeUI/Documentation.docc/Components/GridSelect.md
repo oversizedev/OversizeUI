@@ -33,8 +33,7 @@ GridSelect([1, 2, 3], selection: $selection) { item, _ in
 ```
 
 ``IslandGridSelectStyle`` draws every item on its own surface. Both styles expose
-`seletionStyle`, `unseletionStyle` and `icon` (`.none`, `.checkbox`, `.radio`); the spelling
-follows the API.
+`selectionStyle`, `unselectionStyle` and `icon` (`.none`, `.checkbox`, `.radio`).
 
 ## See Also
 

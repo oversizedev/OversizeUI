@@ -22,40 +22,44 @@ public enum ThemeSettingsNames: Sendable {
     public static let radius = "Settings.Radius"
 }
 
-public class ThemeSettings: ObservableObject, @unchecked Sendable {
+public struct ThemeSettings: Sendable, Equatable {
     public init() {}
 
-    @AppStorage(ThemeSettingsNames.appearance) public var appearance: Appearance = .system
+    @ThemeValue(ThemeSettingsNames.appearance) public var appearance: Appearance = .system
 
     #if os(iOS)
-    @AppStorage(ThemeSettingsNames.accentColor) public var accentColor: Color = .blue
+    @ThemeValue(ThemeSettingsNames.accentColor) public var accentColor: Color = .blue
     #endif
 
-    @AppStorage(ThemeSettingsNames.fontTitle) public var fontTitle: FontDesignType = .default
-    @AppStorage(ThemeSettingsNames.fontParagraph) public var fontParagraph: FontDesignType = .default
-    @AppStorage(ThemeSettingsNames.fontButton) public var fontButton: FontDesignType = .default
-    @AppStorage(ThemeSettingsNames.fontOverline) public var fontOverline: FontDesignType = .default
+    @ThemeValue(ThemeSettingsNames.fontTitle) public var fontTitle: FontDesignType = .default
+    @ThemeValue(ThemeSettingsNames.fontParagraph) public var fontParagraph: FontDesignType = .default
+    @ThemeValue(ThemeSettingsNames.fontButton) public var fontButton: FontDesignType = .default
+    @ThemeValue(ThemeSettingsNames.fontOverline) public var fontOverline: FontDesignType = .default
 
-    @AppStorage(ThemeSettingsNames.borderApp) public var borderApp: Bool = false
-    @AppStorage(ThemeSettingsNames.borderButtons) public var borderButtons: Bool = false
+    @ThemeValue(ThemeSettingsNames.borderApp) public var borderApp: Bool = false
+    @ThemeValue(ThemeSettingsNames.borderButtons) public var borderButtons: Bool = false
     #if os(macOS)
-    @AppStorage(ThemeSettingsNames.borderSize) public var borderSize: Double = 1
-    @AppStorage(ThemeSettingsNames.borderTextFields) public var borderTextFields: Bool = true
-    @AppStorage(ThemeSettingsNames.borderSurface) public var borderSurface: Bool = true
-    @AppStorage(ThemeSettingsNames.radius) public var radius: Double = 4
-    @AppStorage(ThemeSettingsNames.borderControls) public var borderControls: Bool = true
+    @ThemeValue(ThemeSettingsNames.borderSize) public var borderSize: Double = 1
+    @ThemeValue(ThemeSettingsNames.borderTextFields) public var borderTextFields: Bool = true
+    @ThemeValue(ThemeSettingsNames.borderSurface) public var borderSurface: Bool = true
+    @ThemeValue(ThemeSettingsNames.radius) public var radius: Double = 4
+    @ThemeValue(ThemeSettingsNames.borderControls) public var borderControls: Bool = true
     #else
-    @AppStorage(ThemeSettingsNames.borderSurface) public var borderSurface: Bool = false
-    @AppStorage(ThemeSettingsNames.borderTextFields) public var borderTextFields: Bool = false
-    @AppStorage(ThemeSettingsNames.borderSize) public var borderSize: Double = 0.5
-    @AppStorage(ThemeSettingsNames.radius) public var radius: Double = 8
-    @AppStorage(ThemeSettingsNames.borderControls) public var borderControls: Bool = false
+    @ThemeValue(ThemeSettingsNames.borderSurface) public var borderSurface: Bool = false
+    @ThemeValue(ThemeSettingsNames.borderTextFields) public var borderTextFields: Bool = false
+    @ThemeValue(ThemeSettingsNames.borderSize) public var borderSize: Double = 0.5
+    @ThemeValue(ThemeSettingsNames.radius) public var radius: Double = 8
+    @ThemeValue(ThemeSettingsNames.borderControls) public var borderControls: Bool = false
     #endif
 
-    @AppStorage(ThemeSettingsNames.theme) public var theme: Int = 0
+    @ThemeValue(ThemeSettingsNames.theme) public var theme: Int = 0
 
     public let themes: [Theme] = [
         Theme(id: 0, name: "Black", accentColor: .primary),
         Theme(id: 1, name: "Blue", accentColor: .accent),
     ]
+
+    public static func == (_: ThemeSettings, _: ThemeSettings) -> Bool {
+        true
+    }
 }

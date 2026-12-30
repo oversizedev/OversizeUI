@@ -26,8 +26,7 @@ TextField("City", text: $city)
 ## Title and Helper Text
 
 `fieldHelper` takes bindings, so the text and style can change with validation.
-``FieldHelperStyle`` has `.none`, `.helperText`, `.errorText` and `.sussesText` (spelled this way in
-the API).
+``FieldHelperStyle`` has `.none`, `.helperText`, `.errorText` and `.successText`.
 
 ```swift
 @State private var email = ""
@@ -53,8 +52,7 @@ SecureField("Password", text: $password)
 
 ## Extended Field
 
-``TextFieldExtended`` adds leading and trailing images and a secure mode. The `trallingImage`
-parameter is spelled this way in the API.
+``TextFieldExtended`` adds leading and trailing images and a secure mode.
 
 ```swift
 @State private var query = ""

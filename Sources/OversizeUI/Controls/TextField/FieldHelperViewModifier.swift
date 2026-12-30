@@ -9,7 +9,12 @@ public enum FieldHelperStyle {
     case none
     case helperText
     case errorText
-    case sussesText
+    case successText
+
+    @available(*, deprecated, renamed: "successText")
+    public static var sussesText: FieldHelperStyle {
+        .successText
+    }
 }
 
 public struct FieldHelperViewModifier: ViewModifier {
@@ -41,7 +46,7 @@ public struct FieldHelperViewModifier: ViewModifier {
             Color.onSurfaceSecondary
         case .errorText:
             Color.error
-        case .sussesText:
+        case .successText:
             Color.success
         case .none:
             Color.clear

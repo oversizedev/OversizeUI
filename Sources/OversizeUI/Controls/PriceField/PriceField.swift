@@ -39,16 +39,16 @@ public struct PriceField: View {
         self.hidesZero = hidesZero
 
         let allLocalCurrencies = Locale.availableIdentifiers.compactMap { Locale(identifier: $0) }
-        dispalySymbol = allLocalCurrencies.first { $0.currency == currency }?.currencySymbol ?? currency.identifier
+        displaySymbol = allLocalCurrencies.first { $0.currency == currency }?.currencySymbol ?? currency.identifier
     }
 
     public var body: some View {
         ZStack {
             TextField("0", text: $value)
                 .textFieldStyle(.default)
-            #if os(iOS)
+                #if os(iOS)
                 .keyboardType(.decimalPad)
-            #endif
+                #endif
 
             HStack(spacing: 8) {
                 Text(value.isEmpty ? "0" : value)
@@ -57,7 +57,7 @@ public struct PriceField: View {
                     .opacity(0)
                     .padding(.leading, .xSmall)
 
-                Text(dispalySymbol)
+                Text(displaySymbol)
 
                 Spacer()
             }
@@ -86,7 +86,7 @@ public struct PriceField: View {
         }
     }
 
-    let dispalySymbol: String
+    let displaySymbol: String
 }
 
 // MARK: - Input

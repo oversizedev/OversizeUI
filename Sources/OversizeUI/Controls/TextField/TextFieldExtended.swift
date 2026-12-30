@@ -9,8 +9,8 @@ import SwiftUI
 public enum TextFieldPlaceholderPosition {
     case none
     case overField
-    case insideFeield
-    case standart
+    case insideField
+    case standard
 }
 
 public struct TextFieldExtended: View {
@@ -23,7 +23,7 @@ public struct TextFieldExtended: View {
     public var placeholderPosition: TextFieldPlaceholderPosition
 
     public var leadingImage: Image?
-    public var trallingImage: Image?
+    public var trailingImage: Image?
 
     public var secure: Bool
     @State private var focused: Bool = false
@@ -34,7 +34,7 @@ public struct TextFieldExtended: View {
         helperText: Binding<String> = .constant(""),
         helperStyle: Binding<FieldHelperStyle> = .constant(.none),
         leadingImage: Image? = nil,
-        trallingImage: Image? = nil,
+        trailingImage: Image? = nil,
         placeholderPosition: TextFieldPlaceholderPosition = .overField,
         secure: Bool = false
     ) {
@@ -43,7 +43,7 @@ public struct TextFieldExtended: View {
         _helperText = helperText
         _helperStyle = helperStyle
         self.leadingImage = leadingImage
-        self.trallingImage = trallingImage
+        self.trailingImage = trailingImage
         self.placeholderPosition = placeholderPosition
         self.secure = secure
     }
@@ -59,7 +59,7 @@ public struct TextFieldExtended: View {
             }
 
             VStack(spacing: 0) {
-                if placeholderPosition == .insideFeield {
+                if placeholderPosition == .insideField {
                     HStack {
                         Text(placeholder)
                             .subheadline()
@@ -75,10 +75,10 @@ public struct TextFieldExtended: View {
                     }
 
                     if secure {
-                        SecureField(placeholderPosition == .standart ? placeholder : "", text: $text)
+                        SecureField(placeholderPosition == .standard ? placeholder : "", text: $text)
                     } else {
                         TextField(
-                            placeholderPosition == .standart ? placeholder : "",
+                            placeholderPosition == .standard ? placeholder : "",
                             text: $text,
                             onEditingChanged: { focused in
                                 self.focused = focused
@@ -88,8 +88,8 @@ public struct TextFieldExtended: View {
                         .foregroundColor(.onSurfacePrimary)
                     }
 
-                    if let trallingImage {
-                        trallingImage.icon()
+                    if let trailingImage {
+                        trailingImage.icon()
                     }
 
                     if helperStyle == .errorText {
@@ -98,7 +98,7 @@ public struct TextFieldExtended: View {
                             .iconSize(custom: 20)
                     }
 
-                    if helperStyle == .sussesText {
+                    if helperStyle == .successText {
                         Icon(Image.Base.check)
                             .iconColor(Color.success)
                             .iconSize(custom: 20)
@@ -123,7 +123,7 @@ public struct TextFieldExtended: View {
                     Text(helperText)
                         .subheadline()
                         .foregroundColor(.error)
-                } else if helperStyle == .sussesText {
+                } else if helperStyle == .successText {
                     Text(helperText)
                         .subheadline()
                         .foregroundColor(.success)
@@ -145,17 +145,17 @@ public struct TextFieldExtended: View {
 
             TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.errorText), leadingImage: Image.Base.calendar)
 
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.sussesText), leadingImage: Image.Base.calendar)
+            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.successText), leadingImage: Image.Base.calendar)
 
-            TextFieldExtended("Text", text: .constant("Текст"), placeholderPosition: .insideFeield)
+            TextFieldExtended("Text", text: .constant("Текст"), placeholderPosition: .insideField)
 
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.helperText), leadingImage: Image.Base.calendar, placeholderPosition: .insideFeield)
+            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.helperText), leadingImage: Image.Base.calendar, placeholderPosition: .insideField)
 
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.helperText), leadingImage: Image.Base.calendar, placeholderPosition: .insideFeield)
+            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.helperText), leadingImage: Image.Base.calendar, placeholderPosition: .insideField)
 
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.errorText), leadingImage: Image.Base.calendar, placeholderPosition: .insideFeield)
+            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.errorText), leadingImage: Image.Base.calendar, placeholderPosition: .insideField)
 
-            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.sussesText), leadingImage: Image.Base.calendar, placeholderPosition: .insideFeield)
+            TextFieldExtended("Text", text: .constant("Text"), helperText: .constant("Helper"), helperStyle: .constant(.successText), leadingImage: Image.Base.calendar, placeholderPosition: .insideField)
 
         }.padding()
     }

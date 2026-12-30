@@ -4,15 +4,16 @@ Configure borders, radius, fonts and appearance for the whole app.
 
 ## Overview
 
-``ThemeSettings`` is an `ObservableObject` that stores its values with `@AppStorage`. Components read
-it from the `theme` environment value.
+``ThemeSettings`` stores its values in `UserDefaults` and tracks them with Observation. Components read
+it from the `theme` environment value and update as soon as a setting changes. All instances share the
+same stored values.
 
 ## Install a Theme
 
 ```swift
 @main
 struct MyApp: App {
-    @StateObject private var theme = ThemeSettings()
+    private let theme = ThemeSettings()
 
     var body: some Scene {
         WindowGroup {
@@ -23,9 +24,6 @@ struct MyApp: App {
     }
 }
 ```
-
-Keep a single instance at app scope. Reading `@Environment(\.theme)` in the `App` would resolve the
-default instance instead of the one you install.
 
 ## Settings
 
