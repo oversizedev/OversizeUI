@@ -65,6 +65,13 @@ Text("Card")
     .surface()
 ```
 
+Pass an elevation to add a shadow:
+
+```swift
+Text("Card")
+    .surface(.z2)
+```
+
 ## Margins
 
 ```swift
