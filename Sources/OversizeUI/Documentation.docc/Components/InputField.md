@@ -99,8 +99,7 @@ InputField("Code", text: $code)
 |---|---|
 | `TextField("", text: $name).textFieldStyle(.placeholder("Name", text: $name))` | `InputField("Name", text: $name)` |
 | `.fieldHelper($text, style: $style)`, `.validationHelper($validation)` | `message:` |
-| `TextFieldExtended(secure: true)` | `isSecure: true` |
-| `leadingImage:`, `trailingImage:` | `leading`, `trailing` slots |
+| `TextFieldExtended` (removed) | `InputField`, `isSecure: true` for passwords |
 
 ## See Also
 
