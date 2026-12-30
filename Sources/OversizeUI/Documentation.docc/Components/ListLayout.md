@@ -1,4 +1,8 @@
-# ListLayout
+# ``OversizeUI/ListLayout``
+
+@Metadata {
+    @DocumentationExtension(mergeBehavior: override)
+}
 
 A `List`-backed screen with optional multi-selection.
 
@@ -7,8 +11,6 @@ A `List`-backed screen with optional multi-selection.
 ``ListLayout`` renders its content in a native `List`, which brings swipe actions, edit mode and
 selection for free. Use it when the screen is a genuine list of rows; use ``Layout`` when the
 screen mixes sections of arbitrary content.
-
-> Availability: iOS 18, macOS 15, tvOS 18, watchOS 11 and visionOS 2.
 
 ## Basic Usage
 
@@ -73,6 +75,8 @@ ListLayout("Tracks", selection: $selection) {
 ``ListRow`` is the list-friendly counterpart to ``Row``. Its leading content is an `Image`:
 
 ```swift
+@State private var isOn = false
+
 ListRow("Calendar", subtitle: "Sync your events", leading: {
     Image.Base.calendar.icon()
 }, trailing: {
@@ -84,7 +88,7 @@ ListRow("Calendar", subtitle: "Sync your events", leading: {
 ``ListButton`` renders an action row:
 
 ```swift
-ListButton("Sign out") { signOut() }
+ListButton("Sign out") { dismiss() }
 ```
 
 ## Topics

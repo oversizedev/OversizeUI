@@ -1,4 +1,8 @@
-# Layout
+# ``OversizeUI/Layout``
+
+@Metadata {
+    @DocumentationExtension(mergeBehavior: override)
+}
 
 A scrolling screen built from native SwiftUI sections, styled by the design system.
 
@@ -7,8 +11,6 @@ A scrolling screen built from native SwiftUI sections, styled by the design syst
 ``Layout`` is the foundation of the layout system. It takes native SwiftUI `Section`s as its
 content and renders them with the design system's spacing, separators, borders and backgrounds,
 so a screen reads like a plain SwiftUI declaration while looking consistent across the app.
-
-> Availability: iOS 18, macOS 15, tvOS 18, watchOS 11 and visionOS 2.
 
 ## Basic Usage
 
@@ -54,8 +56,12 @@ Layout("Sync") {
 ``ListLayoutStyle`` controls the overall grouping and insets:
 
 ```swift
-Layout("Library") { ... }
-    .listLayoutStyle(.insetGrouped)
+Layout("Library") {
+    Section("Albums") {
+        Row("Recent")
+    }
+}
+.listLayoutStyle(.insetGrouped)
 ```
 
 | Style | Description |
@@ -93,15 +99,15 @@ Layout("Groups") {
 
 | Modifier | Values |
 |---|---|
-| ``SwiftUI/View/sectionTitlePosition(_:)`` | `.inside`, `.outside` |
-| ``SwiftUI/View/sectionTitleSeparator(_:)`` | `.visible`, `.hidden` |
-| ``SwiftUI/View/sectionBackgroundStyle(_:)`` | `.surface`, `.dotted`, `.plain` |
-| ``SwiftUI/View/sectionBordered(_:)`` | Toggles section borders |
-| ``SwiftUI/View/sectionRowsPadding(_:)`` | `.automatic` (only without borders), `.visible`, `.hidden` |
+| `sectionTitlePosition(_:)` | `.inside`, `.outside` |
+| `sectionTitleSeparator(_:)` | `.visible`, `.hidden` |
+| `sectionBackgroundStyle(_:)` | `.surface`, `.dotted`, `.plain` |
+| `sectionBordered(_:)` | Toggles section borders |
+| `sectionRowsPadding(_:)` | `.automatic` (only without borders), `.visible`, `.hidden` |
 
-> Note: Section borders used to be toggled with ``SwiftUI/View/bordered(_:)``. It still works as a
+> Note: Section borders used to be toggled with `bordered(_:)`. It still works as a
 > fallback, but it also borders every button inside the sections and stops affecting sections in the
-> next major version. Use `bordered()` for controls and ``SwiftUI/View/sectionBordered(_:)`` for sections.
+> next major version. Use `bordered()` for controls and `sectionBordered(_:)` for sections.
 
 ### Section actions
 
@@ -143,6 +149,8 @@ The `onScroll` closure reports the content offset and how much of the header is 
 which is useful for fading a custom navigation bar in and out:
 
 ```swift
+@State private var isTitleVisible = false
+
 Layout("Album", onScroll: { offset, headerVisibleRatio in
     isTitleVisible = headerVisibleRatio < 0.5
 }) {

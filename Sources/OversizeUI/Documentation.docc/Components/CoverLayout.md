@@ -1,4 +1,8 @@
-# CoverLayout
+# ``OversizeUI/CoverLayout``
+
+@Metadata {
+    @DocumentationExtension(mergeBehavior: override)
+}
 
 Sectioned content beneath a stretchy cover image.
 
@@ -6,8 +10,6 @@ Sectioned content beneath a stretchy cover image.
 
 ``CoverLayout`` puts a cover — an image, a gradient, any view — above content built from native
 `Section`s. The cover stretches on overscroll and collapses as the user scrolls down.
-
-> Availability: iOS 18, macOS 15, tvOS 18, watchOS 11 and visionOS 2.
 
 ## Basic Usage
 
@@ -31,7 +33,9 @@ NavigationStack {
 
 ```swift
 CoverLayout("Album", coverHeight: 420) {
-    Section("Tracks") { ... }
+    Section("Tracks") {
+        Row("Intro")
+    }
 } cover: {
     Image("album-art")
         .resizable()
@@ -46,7 +50,9 @@ behind the whole screen.
 
 ```swift
 CoverLayout("Album") {
-    Section("Tracks") { ... }
+    Section("Tracks") {
+        Row("Intro")
+    }
 } cover: {
     Image("album-art")
         .resizable()
@@ -61,10 +67,14 @@ CoverLayout("Album") {
 ## Scroll Tracking
 
 ```swift
+@State private var isTitleVisible = false
+
 CoverLayout("Album", onScroll: { _, headerVisibleRatio in
-    isNavigationTitleVisible = headerVisibleRatio < 0.2
+    isTitleVisible = headerVisibleRatio < 0.2
 }) {
-    Section("Tracks") { ... }
+    Section("Tracks") {
+        Row("Intro")
+    }
 } cover: {
     Image("album-art")
         .resizable()

@@ -8,8 +8,6 @@ DerivedData/
 /.idea/
 /Package.resolved
 /Example/Example.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
-/AGENTS.md
-/CLAUDE.md
 /build
 /.claude/settings.local.json
 Example/build/

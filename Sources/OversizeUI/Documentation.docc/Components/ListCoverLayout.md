@@ -1,4 +1,8 @@
-# ListCoverLayout
+# ``OversizeUI/ListCoverLayout``
+
+@Metadata {
+    @DocumentationExtension(mergeBehavior: override)
+}
 
 A `List` beneath a stretchy cover.
 
@@ -6,8 +10,6 @@ A `List` beneath a stretchy cover.
 
 ``ListCoverLayout`` is ``CoverLayout`` for list-shaped screens: the cover behaves the same way,
 but the content is a native `List`, so rows get swipe actions, edit mode and selection.
-
-> Availability: iOS 18, macOS 15, tvOS 18, watchOS 11 and visionOS 2.
 
 ## Basic Usage
 

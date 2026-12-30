@@ -1,140 +1,74 @@
-# Row
+# ``OversizeUI/Row``
 
-A versatile list row component for displaying content with consistent styling and accessibility.
+@Metadata {
+    @DocumentationExtension(mergeBehavior: override)
+}
 
-## Overview
-
-The `Row` component provides a standardized way to display list items with titles, subtitles, accessories, and actions. It ensures consistent spacing, typography, and accessibility across different contexts.
+A title with an optional subtitle, leading and trailing content and an action.
 
 ## Basic Usage
 
-### Simple Row
-
 ```swift
-Row("Settings")
-```
+@State private var isDarkMode = false
 
-### Row with Subtitle
+VStack {
+    Row("Settings")
 
-```swift
-Row("Notifications", subtitle: "Manage your alert preferences")
-```
+    Row("Notifications", subtitle: "Manage alerts", leading: {
+        Icon(Image.Base.notification)
+    })
 
-### Row with Leading Content
+    Row("Dark Mode", trailing: {
+        Toggle("", isOn: $isDarkMode)
+            .labelsHidden()
+    })
 
-```swift
-Row("Profile") {
-    Icon(Image.Base.profile)
-        .foregroundColor(.accent)
+    Row("Account", action: { openAccount() })
+        .navigatable()
 }
 ```
 
-### Row with Trailing Content
+## Modifiers
+
+These are methods of ``Row``, so call them before environment modifiers.
 
 ```swift
-Row("Dark Mode") {
-    Toggle("", isOn: $isDarkMode)
-}
+Row("Pro feature", leading: {
+    Icon(Image.Base.heart)
+})
+.premium()
+.rowClearButton { dismiss() }
+.navigatable()
 ```
 
-## Practical Examples
+## In a List
 
-### Settings List
+``ListRow`` is the `List` counterpart and ``ListButton`` an action row:
 
 ```swift
 List {
-    Section("Account") {
-        Row("Profile", subtitle: "Manage your personal information") {
-            Icon(Image.Base.profile)
-                .foregroundColor(.accent)
-        }
-        
-        Row("Privacy", subtitle: "Control your data and privacy") {
-            Icon(Image.Base.shieldDone)
-                .foregroundColor(.accent)
-        }
-        
-        Row("Security", subtitle: "Manage security settings") {
-            Icon(Image.Base.lock)
-                .foregroundColor(.accent)
-        }
-    }
-    
-    Section("Preferences") {
-        Row("Notifications") {
-            HStack {
-                Text("Enabled")
-                    .caption(.medium)
-                    .foregroundColor(.success)
-                
-                Toggle("", isOn: $notificationsEnabled)
-            }
-        }
-        
-        Row("Language") {
-            Text("English")
-                .caption()
-                .foregroundColor(.onSurfaceSecondary)
-        }
-    }
+    ListRow("Calendar", subtitle: "Sync events", leading: {
+        Image.Base.calendar.icon()
+    })
+
+    ListButton("Sign out", role: .destructive) { dismiss() }
 }
 ```
 
-### Contact List
+## Label Styles
+
+A native `Label` can be drawn as a row with `labelStyle(.row)`:
 
 ```swift
-List(contacts) { contact in
-    Row(contact.fullName, subtitle: contact.phoneNumber) {
-        HStack {
-            Avatar(
-                firstName: contact.firstName,
-                lastName: contact.lastName
-            )
-            .controlSize(.small)
-            
-            Spacer()
-            
-            Button {
-                callContact(contact)
-            } label: {
-                Icon(Image.Base.phone)
-            }
-            .buttonStyle(.quaternary)
-        }
-    }
+Label {
+    Text("Settings")
+} icon: {
+    Image.Base.setting
 }
-```
-
-## Accessibility
-
-Row components automatically provide:
-
-- Proper VoiceOver labels combining title and subtitle
-- Action accessibility for interactive elements
-- Focus management for keyboard navigation
-
-```swift
-Row("Delete Account", subtitle: "This action cannot be undone") {
-    Icon(Image.Base.delete)
-        .foregroundColor(.error)
-}
-.accessibilityLabel("Delete Account")
-.accessibilityHint("This action cannot be undone")
-```
-
-## API Reference
-
-### Initializers
-
-```swift
-Row(_ title: String)
-Row(_ title: String, subtitle: String?)
-Row<Content>(_ title: String, @ViewBuilder content: () -> Content)
-Row<Content>(_ title: String, subtitle: String?, @ViewBuilder content: () -> Content)
+.labelStyle(.row("General"))
 ```
 
 ## See Also
 
-- ``SectionView``
-- ``Avatar``
-- ``Button``
+- ``Layout``
+- ``ListLayout``

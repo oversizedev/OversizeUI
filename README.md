@@ -19,33 +19,30 @@ OversizeUI is a SwiftUI component library that provides a comprehensive set of c
 
 All components in: [Sources/OversizeUI](Sources/OversizeUI)
 Core design tokens in: [Sources/OversizeUI/Core](Sources/OversizeUI/Core)
-API documentation: [Sources/OversizeUI/Documentation.docc](Sources/OversizeUI/Documentation.docc)
+API documentation: [oversizedev.github.io/OversizeUI](https://oversizedev.github.io/OversizeUI/documentation/oversizeui/) (sources in [Documentation.docc](Sources/OversizeUI/Documentation.docc))
 
 ## Getting Started
 
 ### Requirements
 
-- **iOS**: 15.0+
-- **macOS**: 13.0+
-- **tvOS**: 15.0+
-- **watchOS**: 9.0+
+- **iOS**: 18.0+
+- **macOS**: 15.0+
+- **tvOS**: 18.0+
+- **watchOS**: 11.0+
 - **visionOS**: 2.0+
-- **Xcode**: 16.3+
 - **Swift**: 6.1+
 
-Those are the package's deployment targets, but individual components raise the bar. Notable cases:
+Some components are not available everywhere:
 
-| Component | Requires |
+| Component | Platforms |
 |---|---|
-| `Layout`, `ListLayout`, `CoverLayout`, `ListCoverLayout` | iOS 18, macOS 15, tvOS 18, watchOS 11, visionOS 2 |
-| `CalendarLayout`, `DateField` | iOS only — iOS 18 and iOS 17 respectively |
-| `Select`, `MultiSelect`, `EmptyStateView`, `ErrorView`, `SuccessView` | iOS 17, macOS 14, tvOS 17, watchOS 10 |
-| `PriceField` | iOS 16, macOS 14, tvOS 16, watchOS 9 |
-| `URLField` | iOS 15, macOS 14 — unavailable on tvOS and watchOS |
-| `PhoneField`, `MaterialSurface` | iOS only |
-| `ColorSelector` | unavailable on tvOS and watchOS |
+| `CalendarLayout`, `DateField`, `PhoneField`, `MaterialSurface` | iOS |
+| `ColorSelector` | not tvOS and watchOS |
+| `URLField` | iOS and macOS |
+| `PriceField` | not macOS |
+| `.loader(_:isPresented:)`, `LoaderOverlayView` | not watchOS |
 
-Each type carries its own `@available` annotations, so the compiler will tell you.
+Releases up to 3.22 support iOS 15 and macOS 13. Use them if your app targets older systems.
 
 ### Installation
 
@@ -56,14 +53,14 @@ Each type carries its own `@available` annotations, so the compiler will tell yo
    ```
    https://github.com/oversizedev/OversizeUI.git
    ```
-3. Choose **"Up to Next Major"** with version **"3.19.0"**
+3. Choose **"Up to Next Major"** with version **"4.0.0"**
 4. Click **Add Package**
 
 Or add it to a `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/oversizedev/OversizeUI.git", .upToNextMajor(from: "3.19.0")),
+    .package(url: "https://github.com/oversizedev/OversizeUI.git", .upToNextMajor(from: "4.0.0")),
 ]
 ```
 
@@ -73,7 +70,7 @@ dependencies: [
 import SwiftUI
 import OversizeUI
 
-struct ContentView: View {
+struct RootView: View {
     @State private var name = ""
     @State private var helper = "We use this to greet you"
     @State private var helperStyle: FieldHelperStyle = .helperText
@@ -111,7 +108,7 @@ struct MyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
                 .theme(theme)
                 .preferredColorScheme(theme.appearance.colorScheme)
         }
@@ -292,7 +289,7 @@ GridSelect(options, selection: $selected) { item, isSelected in
 
 ### TextField
 
-`fieldHelper` takes bindings, so the helper text and its style can change with validation. `FieldHelperStyle` is `.none`, `.helperText`, `.errorText` or `.sussesText`.
+`fieldHelper` takes bindings, so the helper text and its style can change with validation. `FieldHelperStyle` is `.none`, `.helperText`, `.errorText` or `.sussesText` (spelled this way in the API).
 
 ```swift
 @State private var email = ""
@@ -351,14 +348,12 @@ Other styles: `SelectionOnlySegmentedControlStyle()`, `ScrollSegmentedControlSty
 
 ### Select
 
-Requires iOS 17, macOS 14, tvOS 17 or watchOS 10.
-
 ```swift
 @State private var country = "United States"
 let countries = ["United States", "Canada", "United Kingdom"]
 
-Select("Choose Country", countries, selection: $country) { country, isSelected in
-    Radio(country, isOn: isSelected)
+Select("Choose Country", countries, selection: $country) { country, _ in
+    Text(country)
 } selectionView: { selected in
     Text(selected)
 }
@@ -374,12 +369,12 @@ Surface {
     }
 }
 .surfaceStyle(.secondary)
-.elevation(.z2)
+.surfaceElevation(.z2)
 
 // As a modifier
 Text("Elevated")
     .surface()
-    .elevation(.z4)
+    .surfaceElevation(.z4)
 ```
 
 ## Component Catalogue
@@ -389,12 +384,12 @@ Text("Elevated")
 | Layouts | `Layout`, `ListLayout`, `CoverLayout`, `ListCoverLayout`, `CalendarLayout` (iOS), `ListSection`, `ListSectionHeader`, `ListSectionFooter` |
 | Buttons | `.primary`, `.secondary`, `.tertiary`, `.quaternary`, `.row`, `.field`, `.scale`, `DottedButtonStyle`, `IconButtonStyle` |
 | Rows | `Row`, `ListRow`, `ListButton`, `RowButton`, `RowTitle` |
-| Selection | `GridSelect`, `MultiSelect`, `Select`, `SegmentedPickerSelector`, `ColorSelector` (not watchOS/tvOS), `RadioPicker` |
+| Selection | `GridSelect`, `MultiSelect`, `Select`, `SegmentedPickerSelector`, `ColorSelector` (not watchOS/tvOS), `RadioPicker`, `SelectPicker`, `MultiSelectPicker` |
 | Toggles | `Checkbox`, `Radio`, `Switch` |
-| Fields | `TextField` styles, `TextBox`, `DateField` (iOS 17+), `PhoneField` (iOS), `PriceField`, `URLField`, `KeyboardToolbar` |
+| Fields | `TextField` styles, `TextFieldExtended`, `FieldEditor`, `DateField` (iOS), `PhoneField` (iOS), `PriceField`, `URLField`, `RatingPickerView`, `KeyboardToolbar` |
 | Feedback | `NoticeView`, `HUD`, `Snackbar`, `LoaderOverlayView`, `ContentView` |
-| Status | `EmptyStateView`, `ErrorView`, `SuccessView` (iOS 17+) |
-| Containers | `Surface`, `MaterialSurface` (iOS), `Background`, `Separator` |
+| Status | `EmptyStateView`, `ErrorView`, `SuccessView` |
+| Containers | `Surface`, `MaterialSurface` (iOS), `Background`, `Separator`, `TextBox` |
 | Media | `Icon`, `CachedAsyncImage`, `Avatar`, `Badge`, `PremiumLabel`, `PageIndexView` |
 | Scrolling | `ScrollViewWithOffsetTracking`, `ScrollViewHeader` |
 | Stacks | `LeadingVStack`, `CenterVStack`, `TrailingVStack` and their lazy variants |
@@ -441,13 +436,7 @@ Screens are registered in [`Example/Shared/Demos.swift`](Example/Shared/Demos.sw
 
 ## Testing
 
-Package unit tests:
-
-```bash
-swift test
-```
-
-Example app UI tests (XCUITest, in [`Example/ExampleUITests`](Example/ExampleUITests)):
+Unit tests live in [`Tests/OversizeUITests`](Tests/OversizeUITests) and UI tests of the example app in [`Example/ExampleUITests`](Example/ExampleUITests). The `Example (iOS)` scheme runs both:
 
 ```bash
 xcodebuild -project Example/Example.xcodeproj \
