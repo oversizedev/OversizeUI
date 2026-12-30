@@ -47,6 +47,25 @@ struct ThemeSettingsTests {
     }
 
     @Test
+    func directWriteToUserDefaultsNotifies() {
+        let key = ThemeSettingsNames.borderButtons
+        let initial = ThemeSettings().borderButtons
+        defer { UserDefaults.standard.set(initial, forKey: key) }
+        let isNotified = Atomic(false)
+
+        withObservationTracking {
+            _ = ThemeSettings().borderButtons
+        } onChange: {
+            isNotified.store(true, ordering: .relaxed)
+        }
+        UserDefaults.standard.set(!initial, forKey: key)
+
+        let wasNotified = isNotified.load(ordering: .relaxed)
+        #expect(wasNotified)
+        #expect(ThemeSettings().borderButtons == !initial)
+    }
+
+    @Test
     func projectedBindingWritesTheStoredValue() {
         let initial = ThemeSettings().borderSurface
         defer { ThemeSettings().borderSurface = initial }

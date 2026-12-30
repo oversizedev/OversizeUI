@@ -69,22 +69,23 @@ public struct PriceField: View {
     public var body: some View {
         FieldContainer(labelPosition == .adjacent ? label : nil, message: message) {
             ZStack {
-                TextField("0", text: $value)
+                TextField(placeholder, text: $value)
                     .textFieldStyle(LabeledTextFieldStyle(placeholder: floatingLabel ?? "", text: .constant("0")))
                     .fieldLabelPosition(floatingLabel == nil ? .default : .overInput)
-                    .accessibilityLabel(label ?? "")
+                    .accessibilityLabel(label ?? placeholder)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
 
                 HStack(spacing: 8) {
-                    Text(value.isEmpty ? "0" : value)
+                    Text(value.isEmpty ? placeholder : value)
                         .lineLimit(1)
                         .headline(.medium)
                         .opacity(0)
                         .padding(.leading, .xSmall)
 
                     Text(displaySymbol)
+                        .opacity(value.isEmpty && placeholder != "0" ? 0 : 1)
 
                     Spacer()
                 }
@@ -100,6 +101,10 @@ public struct PriceField: View {
         .onChange(of: amount) {
             showAmount()
         }
+    }
+
+    private var placeholder: String {
+        labelPosition == .default ? label ?? "0" : "0"
     }
 
     private var floatingLabel: String? {

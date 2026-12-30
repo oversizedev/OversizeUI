@@ -19,7 +19,8 @@ SegmentedControl(selection: $period) {
 }
 ```
 
-Pass a collection when segments are built from data. Tags are set for you:
+Pass a collection when segments are built from data. Tags are set for you, so the
+values must be unique, as in the native `Picker`:
 
 ```swift
 @State private var selection = "List"

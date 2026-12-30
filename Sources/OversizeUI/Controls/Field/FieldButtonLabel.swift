@@ -31,6 +31,10 @@ struct FieldButtonLabel<Value: View, Accessory: View>: View {
                 overInputContent
             } else if hasValue {
                 value
+                    .accessibilityLabel { content in
+                        Text(label)
+                        content
+                    }
             } else {
                 Text(label)
             }
