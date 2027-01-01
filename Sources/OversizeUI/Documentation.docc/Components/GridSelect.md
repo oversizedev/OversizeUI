@@ -6,6 +6,8 @@
 
 A grid with single selection. For multiple selection use ``MultiSelect``.
 
+The selected item is the one equal to `selection`, so the values must be unique.
+
 ## Basic Usage
 
 ```swift

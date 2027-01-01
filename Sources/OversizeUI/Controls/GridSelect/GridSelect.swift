@@ -11,8 +11,6 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
 
     public typealias Data = [Element]
 
-    @State private var frames: [CGRect]
-    @State private var selectedIndex: Data.Index?
     @Binding private var selection: Data.Element
 
     private let radius: Space
@@ -38,10 +36,6 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
         self.spacing = spacing
         self.action = action
         _selection = selection
-        _frames = State(wrappedValue: Array(
-            repeating: .zero,
-            count: data.count
-        ))
     }
 
     public var body: some View {
@@ -59,46 +53,34 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
             spacing: spacing.rawValue
         ) {
             ForEach(data.indices, id: \.self) { index in
-                Button(action: {
-                    selectedIndex = index
+                let isSelected = data[index] == selection
+
+                Button {
                     selection = data[index]
                     action?()
-                }, label: {
-                    HStack(spacing: .zero) {
-                        content(data[index], selectedIndex == index)
-                            // .animation(.easeInOut(duration: 0.3))
-                            .overlay(selectedIndex == index
-                                ? itemBackground
-                                .frame(
-                                    width: frames[selectedIndex ?? 0].width,
-                                    height: frames[selectedIndex ?? 0].height
-                                )
-                                : nil)
-                    }
-                    .background(getUnselection(unselectionStyle: style.unselectionStyle))
-
-                })
-                .background(GeometryReader { proxy in
-                    Color.clear.onAppear { frames[index] = proxy.frame(in: .global) }
-                })
-                .buttonStyle(PlainButtonStyle())
-            }
-        }.onAppear {
-            let selctedValue = selection
-            var index = 0
-            for dataValue in data {
-                if selctedValue == dataValue {
-                    selectedIndex = index
+                } label: {
+                    content(data[index], isSelected)
+                        .background {
+                            if isSelected {
+                                getSelection(selectionStyle: style.selectionStyle)
+                            }
+                        }
+                        .overlay {
+                            if isSelected {
+                                selectionOverlay
+                            }
+                        }
+                        .background(getUnselection(unselectionStyle: style.unselectionStyle))
                 }
-                index += 1
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
         .animation(.easeInOut(duration: 0.3), value: selection)
     }
 
-    private var itemBackground: some View {
+    private var selectionOverlay: some View {
         ZStack {
-            getSelection(selectionStyle: style.selectionStyle)
             getSelectionIcon(icon: style.icon)
             selectionView()
         }
@@ -218,10 +200,6 @@ public extension GridSelect where Selection == EmptyView {
         self.action = action
 
         _selection = selection
-        _frames = State(wrappedValue: Array(
-            repeating: .zero,
-            count: data.count
-        ))
     }
 }
 
