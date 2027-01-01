@@ -142,6 +142,7 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
                         )
                 }
             }
+            .accessibilityLabel(Strings.clear)
         }
     }
 

@@ -10,6 +10,18 @@ enum Strings {
         String(localized: "Close", table: "Strings", bundle: .module)
     }
 
+    static var clear: String {
+        String(localized: "Clear", table: "Strings", bundle: .module)
+    }
+
+    static var loading: String {
+        String(localized: "Loading", table: "Strings", bundle: .module)
+    }
+
+    static var selectDate: String {
+        String(localized: "Select Date", table: "Strings", bundle: .module)
+    }
+
     static var done: String {
         String(localized: "Done", table: "Strings", bundle: .module)
     }

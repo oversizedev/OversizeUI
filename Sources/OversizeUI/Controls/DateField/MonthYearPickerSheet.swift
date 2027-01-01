@@ -43,11 +43,11 @@ public struct MonthYearPickerSheet: View {
     }
 
     public init(
-        _ title: String = "Select Date",
+        _ title: String? = nil,
         selection: Binding<Date>,
         in range: ClosedRange<Date>? = nil
     ) {
-        self.title = title
+        self.title = title ?? Strings.selectDate
         _selection = selection
 
         let defaultStartDate = Calendar.current.date(from: DateComponents(year: 1900, month: 1, day: 1)) ?? Date()

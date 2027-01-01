@@ -140,6 +140,7 @@ public struct NoticeView<A: View>: View {
                 } label: {
                     Image.Base.Close.mini.icon()
                 }
+                .accessibilityLabel(Strings.close)
                 .buttonStyle(subtitle != nil ? .iconTertiary : .iconQuaternary)
                 .controlBorderShape(.capsule)
                 .padding(.small)

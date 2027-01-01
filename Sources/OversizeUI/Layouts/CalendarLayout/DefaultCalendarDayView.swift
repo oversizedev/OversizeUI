@@ -27,6 +27,8 @@ public struct DefaultCalendarDayView: View {
             }
             .padding(.vertical, .xxSmall)
             .contentShape(Rectangle())
+            .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var isSelected: Bool {

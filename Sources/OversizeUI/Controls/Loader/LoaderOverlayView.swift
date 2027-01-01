@@ -58,7 +58,7 @@ public struct LoaderOverlayView: View {
                         containedView()
 
                         if showText {
-                            Text(text.isEmpty ? "Loading" : text)
+                            Text(text.isEmpty ? Strings.loading : text)
                                 .headline(.semibold)
                                 .onSurfaceTertiary()
                                 .offset(y: 8)
@@ -73,7 +73,7 @@ public struct LoaderOverlayView: View {
                     containedView()
 
                     if showText {
-                        Text(text.isEmpty ? "Loading" : text)
+                        Text(text.isEmpty ? Strings.loading : text)
                             .headline(.semibold)
                             .onSurfaceTertiary()
                             .offset(y: 8)
