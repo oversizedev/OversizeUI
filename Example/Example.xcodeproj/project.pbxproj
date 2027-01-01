@@ -230,6 +230,7 @@
 		B7E2A91ABDDA8DBC74D4B926 /* SurfaceTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CA30600584416389E58B0C6 /* SurfaceTest.swift */; };
 		63649F29A6684E363FECD07A /* SwitchTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B6E6648B77150E9ED32958C /* SwitchTest.swift */; };
 		3FBA368F9BE31655CA6D6A3D /* TextBoxTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320FA032DE1134BD37AD1A98 /* TextBoxTest.swift */; };
+		6092421E043244C3459A5A01 /* PriceFieldTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7503997D3320D7AC00077A01 /* PriceFieldTest.swift */; };
 		6092421E043244C3459A590D /* TextFieldTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7503997D3320D7AC00077935 /* TextFieldTest.swift */; };
 		73F57B5F68A3C861AED008DF /* TypographyTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4521AE8324BD537C538786 /* TypographyTest.swift */; };
 		56B690AF3BCF71D79E4FF3C3 /* XCUIElement+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431D7B19A9F6508C6398450F /* XCUIElement+Extensions.swift */; };
@@ -388,6 +389,7 @@
 		5CA30600584416389E58B0C6 /* SurfaceTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SurfaceTest.swift"; sourceTree = "<group>"; };
 		1B6E6648B77150E9ED32958C /* SwitchTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SwitchTest.swift"; sourceTree = "<group>"; };
 		320FA032DE1134BD37AD1A98 /* TextBoxTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TextBoxTest.swift"; sourceTree = "<group>"; };
+		7503997D3320D7AC00077A01 /* PriceFieldTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PriceFieldTest.swift"; sourceTree = "<group>"; };
 		7503997D3320D7AC00077935 /* TextFieldTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TextFieldTest.swift"; sourceTree = "<group>"; };
 		EE4521AE8324BD537C538786 /* TypographyTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TypographyTest.swift"; sourceTree = "<group>"; };
 		431D7B19A9F6508C6398450F /* XCUIElement+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/XCUIElement+Extensions.swift"; sourceTree = "<group>"; };
@@ -510,6 +512,7 @@
 				5CA30600584416389E58B0C6 /* SurfaceTest.swift */,
 				1B6E6648B77150E9ED32958C /* SwitchTest.swift */,
 				320FA032DE1134BD37AD1A98 /* TextBoxTest.swift */,
+				7503997D3320D7AC00077A01 /* PriceFieldTest.swift */,
 				7503997D3320D7AC00077935 /* TextFieldTest.swift */,
 				EE4521AE8324BD537C538786 /* TypographyTest.swift */,
 				431D7B19A9F6508C6398450F /* XCUIElement+Extensions.swift */,
@@ -977,6 +980,7 @@
 				B7E2A91ABDDA8DBC74D4B926 /* SurfaceTest.swift in Sources */,
 				63649F29A6684E363FECD07A /* SwitchTest.swift in Sources */,
 				3FBA368F9BE31655CA6D6A3D /* TextBoxTest.swift in Sources */,
+				6092421E043244C3459A5A01 /* PriceFieldTest.swift in Sources */,
 				6092421E043244C3459A590D /* TextFieldTest.swift in Sources */,
 				73F57B5F68A3C861AED008DF /* TypographyTest.swift in Sources */,
 				56B690AF3BCF71D79E4FF3C3 /* XCUIElement+Extensions.swift in Sources */,

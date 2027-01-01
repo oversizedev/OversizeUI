@@ -23,6 +23,7 @@ public struct PriceField: View {
 
     @State private var value: String = ""
     @State private var symbolWidth: CGFloat = .zero
+    @FocusState private var isFocused: Bool
 
     public init(
         _ label: String? = nil,
@@ -78,6 +79,7 @@ public struct PriceField: View {
                         trailingInset: symbolWidth + symbolSpacing
                     ))
                     .fieldLabelPosition(floatingLabel == nil ? .default : .overInput)
+                    .focused($isFocused)
                     .accessibilityLabel(label ?? placeholder)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
@@ -103,6 +105,10 @@ public struct PriceField: View {
                 .offset(y: symbolOffset)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+            .onTapGesture {
+                isFocused = true
             }
         }
         .onAppear(perform: showAmount)
