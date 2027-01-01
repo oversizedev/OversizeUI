@@ -66,6 +66,26 @@ struct ThemeSettingsTests {
     }
 
     @Test
+    func writeThroughAnotherUserDefaultsInstanceNotifies() throws {
+        let key = ThemeSettingsNames.borderTextFields
+        let initial = ThemeSettings().borderTextFields
+        defer { UserDefaults.standard.set(initial, forKey: key) }
+        let defaults = try #require(UserDefaults(suiteName: nil))
+        let isNotified = Atomic(false)
+
+        withObservationTracking {
+            _ = ThemeSettings().borderTextFields
+        } onChange: {
+            isNotified.store(true, ordering: .relaxed)
+        }
+        defaults.set(!initial, forKey: key)
+
+        let wasNotified = isNotified.load(ordering: .relaxed)
+        #expect(wasNotified)
+        #expect(ThemeSettings().borderTextFields == !initial)
+    }
+
+    @Test
     func projectedBindingWritesTheStoredValue() {
         let initial = ThemeSettings().borderSurface
         defer { ThemeSettings().borderSurface = initial }

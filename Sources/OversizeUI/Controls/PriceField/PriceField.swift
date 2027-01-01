@@ -85,7 +85,6 @@ public struct PriceField: View {
                         .padding(.leading, .xSmall)
 
                     Text(displaySymbol)
-                        .opacity(value.isEmpty && placeholder != "0" ? 0 : 1)
 
                     Spacer()
                 }

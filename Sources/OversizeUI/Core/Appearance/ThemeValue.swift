@@ -18,7 +18,7 @@ final class ThemeObservation: Observable, Sendable {
     private init() {
         NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification,
-            object: UserDefaults.standard,
+            object: nil,
             queue: nil
         ) { [weak self] _ in
             self?.notifyAboutExternalChanges()
@@ -31,10 +31,9 @@ final class ThemeObservation: Observable, Sendable {
 
     func access(_ key: String) {
         registrar.access(self, keyPath: \.[revision: key])
-        let value = Self.description(of: key)
         storedValues.withLock { values in
             if values[key] == nil {
-                values[key] = value
+                values[key] = Self.description(of: key)
             }
         }
     }
@@ -46,8 +45,8 @@ final class ThemeObservation: Observable, Sendable {
     private func notifyAboutExternalChanges() {
         let keys = storedValues.withLock { Array($0.keys) }
         for key in keys {
-            let value = Self.description(of: key)
             let isChanged = storedValues.withLock { values in
+                let value = Self.description(of: key)
                 guard values[key] != value else { return false }
                 values[key] = value
                 return true
