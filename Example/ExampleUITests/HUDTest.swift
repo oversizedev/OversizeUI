@@ -29,6 +29,7 @@ final class HUDTest: BaseTest {
         let show: XCUIElement = app.buttons["showHUDButton"].firstMatch
         XCTAssertTrue(show.waitToAppear())
         show.tap()
+        _ = XCTWaiter.wait(for: [expectation(description: "The first timer is running")], timeout: 2)
         app.buttons["hideHUDButton"].firstMatch.tap()
         show.tap()
 

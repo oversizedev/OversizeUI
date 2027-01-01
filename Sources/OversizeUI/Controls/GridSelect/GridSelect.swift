@@ -56,7 +56,9 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
     }
 
     private var gridSelect: some View {
-        LazyVGrid(
+        let selectedIndex = selectedIndex
+
+        return LazyVGrid(
             columns: [GridItem(spacing: spacing.rawValue), GridItem(spacing: spacing.rawValue)],
             spacing: spacing.rawValue
         ) {
