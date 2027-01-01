@@ -53,13 +53,3 @@ final class ComponentsListTest: XCTestCase {
         XCTAssertTrue(app.navigationBars["OversizeUI"].waitForExistence(timeout: 5))
     }
 }
-
-private extension XCUIElement {
-    func scrollIntoView(in app: XCUIApplication, maxSwipes: Int = 12) {
-        var swipes = 0
-        while !isHittable, swipes < maxSwipes {
-            app.scrollViews.firstMatch.swipeUp()
-            swipes += 1
-        }
-    }
-}

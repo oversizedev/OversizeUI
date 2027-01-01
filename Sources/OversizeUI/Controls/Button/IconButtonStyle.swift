@@ -38,7 +38,7 @@ public struct IconButtonStyle: ButtonStyle {
                         .scaleEffect(configuration.isPressed ? 1.15 : 1)
                         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
                 })
-                .overlay(loadingView(for: configuration.role))
+                .overlay(loadingView(for: configuration.role, label: configuration.label))
         } else {
             configuration.label
                 .body(.semibold)
@@ -46,7 +46,7 @@ public struct IconButtonStyle: ButtonStyle {
                 .foregroundColor(palette(for: configuration.role).foreground.opacity(foregroundOpacity))
                 .padding(padding)
                 .background(background(for: configuration.role))
-                .overlay(loadingView(for: configuration.role))
+                .overlay(loadingView(for: configuration.role, label: configuration.label))
                 .scaleEffect(configuration.isPressed ? 0.95 : 1)
                 .shadowElevation(isEnabled ? elevation : .z0)
         }
@@ -71,10 +71,11 @@ public struct IconButtonStyle: ButtonStyle {
     }
 
     @ViewBuilder
-    private func loadingView(for role: ButtonRole?) -> some View {
+    private func loadingView(for role: ButtonRole?, label: some View) -> some View {
         if isLoading {
             ProgressView()
                 .progressViewStyle(CircularProgressViewStyle(tint: palette(for: role).foreground))
+                .accessibilityLabel { _ in label }
         }
     }
 
