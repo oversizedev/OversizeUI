@@ -78,14 +78,7 @@ public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View
     }
 
     private func defaultSelect() {
-        if !selection.isEmpty {
-            for dataIndex in 0 ..< data.count {
-                let dataItem = data[dataIndex]
-                for selectIndex in 0 ..< selection.count where dataItem == selection[selectIndex] {
-                    selectedIndexes.append(dataIndex)
-                }
-            }
-        }
+        selectedIndexes = data.indices.filter { selection.contains(data[$0]) }
     }
 
     private var layoutStyle: ListLayoutStyle {

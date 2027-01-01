@@ -9,7 +9,7 @@ public struct InputField<Leading: View, Trailing: View>: View {
     @Environment(\.fieldLabelPosition) private var labelPosition: FieldLabelPosition
     @Environment(\.platform) private var platform: Platform
     @Environment(\.isLoading) private var isLoading: Bool
-    @FocusState private var isFocused: Bool
+    @FocusState private var focusedInput: FocusedInput?
     @State private var isRevealed = false
     @ScaledMetric(relativeTo: .headline) private var textScale: CGFloat = 1
 
@@ -53,7 +53,6 @@ public struct InputField<Leading: View, Trailing: View>: View {
                         .headline(.medium)
                         .foregroundStyle(Color.onSurfacePrimary)
                         .offset(y: inputOffset)
-                        .focused($isFocused)
                         .redacted(reason: isLoading ? .placeholder : [])
                 }
 
@@ -74,11 +73,16 @@ public struct InputField<Leading: View, Trailing: View>: View {
                 .opacity(isNativeStyle ? 0 : 1)
                 #if os(iOS) || os(macOS) || os(visionOS)
                 .onTapGesture {
-                    isFocused = true
+                    focusedInput = currentInput
                 }
                 #endif
             }
             .animation(.easeIn(duration: 0.10), value: isLabelFloating)
+            .task(id: isRevealed) {
+                if isFocused, focusedInput != currentInput {
+                    focusedInput = currentInput
+                }
+            }
         }
     }
 
@@ -107,11 +111,26 @@ public struct InputField<Leading: View, Trailing: View>: View {
 
     @ViewBuilder
     private var input: some View {
-        if isSecure, !isRevealed {
-            SecureField(label, text: $text, prompt: promptText)
+        if isSecure {
+            ZStack {
+                SecureField(label, text: $text, prompt: promptText)
+                    .focused($focusedInput, equals: .secure)
+                    .disabled(isRevealed && focusedInput != .secure)
+                    .modifier(InputVisibility(isVisible: !isRevealed))
+
+                if isRevealed || focusedInput == .plain {
+                    plainInput
+                        .modifier(InputVisibility(isVisible: isRevealed))
+                }
+            }
         } else {
-            TextField(label, text: $text, prompt: promptText)
+            plainInput
         }
+    }
+
+    private var plainInput: some View {
+        TextField(label, text: $text, prompt: promptText)
+            .focused($focusedInput, equals: .plain)
     }
 
     private var promptText: Text {
@@ -121,6 +140,14 @@ public struct InputField<Leading: View, Trailing: View>: View {
         #else
         Text(prompt ?? label)
         #endif
+    }
+
+    private var isFocused: Bool {
+        focusedInput != nil
+    }
+
+    private var currentInput: FocusedInput {
+        isSecure && !isRevealed ? .secure : .plain
     }
 
     private var isNativeStyle: Bool {
@@ -145,9 +172,7 @@ public struct InputField<Leading: View, Trailing: View>: View {
 
     private var revealButton: some View {
         Button {
-            let wasFocused = isFocused
             isRevealed.toggle()
-            isFocused = wasFocused
         } label: {
             (isRevealed ? Image.Base.Eye.slash : Image.Base.eye)
                 .icon(.onSurfaceSecondary)
@@ -188,6 +213,21 @@ public struct InputField<Leading: View, Trailing: View>: View {
         default:
             .small
         }
+    }
+}
+
+private enum FocusedInput {
+    case plain, secure
+}
+
+private struct InputVisibility: ViewModifier {
+    let isVisible: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isVisible ? 1 : 0)
+            .allowsHitTesting(isVisible)
+            .accessibilityHidden(!isVisible)
     }
 }
 

@@ -8,7 +8,6 @@ import SwiftUI
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct TextEditorPlaceholderViewModifier: ViewModifier {
-    @Environment(\.theme) private var theme: ThemeSettings
     @Environment(\.fieldLabelPosition) private var fieldPlaceholderPosition: FieldLabelPosition
     @Binding private var text: String
     private let placeholder: String
@@ -35,14 +34,11 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
                 .headline(.medium)
                 .onSurfacePrimary()
                 .background {
-                    ZStack {
-                        RoundedRectangle(
-                            cornerRadius: fieldRadius,
-                            style: .continuous
-                        )
-                        .fill(isFocused ? Color.surfacePrimary : Color.surfaceSecondary)
-                        overlay
-                    }
+                    FieldBackground(
+                        fill: isFocused ? .surfacePrimary : .surfaceSecondary,
+                        radius: fieldRadius,
+                        isFocused: isFocused
+                    )
                     .overlay(alignment: .topLeading) {
                         labelTextView
                     }
@@ -50,6 +46,7 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
                 .frame(minHeight: .xxxLarge)
                 .focused($isFocused)
                 .scrollContentBackground(.hidden)
+                .accessibilityLabel(placeholder)
                 .animation(.easeIn(duration: 0.15), value: text)
         }
     }
@@ -134,21 +131,6 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
                 .opacity(0.7)
                 .padding(labelPadding)
                 .offset(y: text.isEmpty ? 0 : -6)
-        }
-    }
-
-    var overlay: some View {
-        RoundedRectangle(cornerRadius: fieldRadius, style: .continuous)
-            .stroke(overlayBorderColor, lineWidth: isFocused ? 2 : CGFloat(theme.borderSize))
-    }
-
-    var overlayBorderColor: Color {
-        if isFocused {
-            Color.accentColor
-        } else if theme.borderTextFields {
-            Color.border
-        } else {
-            Color.clear
         }
     }
 }
