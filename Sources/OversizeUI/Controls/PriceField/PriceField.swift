@@ -18,9 +18,11 @@ public struct PriceField: View {
     private let message: FieldMessage?
     private let currency: Locale.Currency
     private let hidesZero: Bool
+    private let symbolSpacing: CGFloat = 8
     private let input = Input(decimalSeparator: Locale.current.decimalSeparator ?? ".")
 
     @State private var value: String = ""
+    @State private var symbolWidth: CGFloat = .zero
 
     public init(
         _ label: String? = nil,
@@ -70,14 +72,18 @@ public struct PriceField: View {
         FieldContainer(labelPosition == .adjacent ? label : nil, message: message) {
             ZStack {
                 TextField(placeholder, text: $value)
-                    .textFieldStyle(LabeledTextFieldStyle(placeholder: floatingLabel ?? "", text: .constant("0")))
+                    .textFieldStyle(LabeledTextFieldStyle(
+                        placeholder: floatingLabel ?? "",
+                        text: .constant("0"),
+                        trailingInset: symbolWidth + symbolSpacing
+                    ))
                     .fieldLabelPosition(floatingLabel == nil ? .default : .overInput)
                     .accessibilityLabel(label ?? placeholder)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
 
-                HStack(spacing: 8) {
+                HStack(spacing: symbolSpacing) {
                     Text(value.isEmpty ? placeholder : value)
                         .lineLimit(1)
                         .headline(.medium)
@@ -85,6 +91,12 @@ public struct PriceField: View {
                         .padding(.leading, .xSmall)
 
                     Text(displaySymbol)
+                        .fixedSize()
+                        .onGeometryChange(for: CGFloat.self) { geometry in
+                            geometry.size.width
+                        } action: { width in
+                            symbolWidth = width
+                        }
 
                     Spacer()
                 }
@@ -222,8 +234,20 @@ private struct PriceFieldPreview: View {
     @State private var amount: Decimal = 0
 
     var body: some View {
-        PriceField(amount: $amount, currency: .init("USD"))
-            .padding()
+        VStack {
+            PriceField(amount: $amount, currency: .init("USD"))
+
+            PriceField("Price", amount: $amount, currency: .init("USD"))
+
+            PriceField("Monthly subscription price including taxes", amount: $amount, currency: .init("USD"))
+
+            PriceField("Price", amount: .constant(123_456_789_012_345_678), currency: .init("USD"))
+                .frame(width: 200)
+
+            PriceField("Price", amount: $amount, currency: .init("USD"))
+                .fieldLabelPosition(.overInput)
+        }
+        .padding()
     }
 }
 

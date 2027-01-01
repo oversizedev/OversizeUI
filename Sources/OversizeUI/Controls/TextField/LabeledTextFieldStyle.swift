@@ -14,9 +14,15 @@ public struct LabeledTextFieldStyle: TextFieldStyle {
     @FocusState private var isFocused: Bool
     @Binding private var text: String
     private let placeholder: String
+    private let trailingInset: CGFloat
 
     public init(placeholder: String, text: Binding<String>) {
+        self.init(placeholder: placeholder, text: text, trailingInset: .zero)
+    }
+
+    init(placeholder: String, text: Binding<String>, trailingInset: CGFloat) {
         self.placeholder = placeholder
+        self.trailingInset = trailingInset
         _text = text
     }
 
@@ -34,6 +40,7 @@ public struct LabeledTextFieldStyle: TextFieldStyle {
                 configuration
                     .headline(.medium)
                     .foregroundColor(.onSurfacePrimary)
+                    .padding(.trailing, trailingInset)
                     .padding(padding)
                     .offset(y: fieldOffset)
                     .focused($isFocused)
