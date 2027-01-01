@@ -10,6 +10,7 @@ struct GridSelectDemo: View {
     @State private var items = ["Swift", "SwiftUI", "Xcode", "iOS"]
     @State private var defaultSelection = "Swift"
     @State private var selectionOnly = "Swift"
+    @State private var equalSelection = "Same"
 
     var body: some View {
         DemoScreen {
@@ -47,6 +48,13 @@ struct GridSelectDemo: View {
                     .padding()
                 }
                 .gridSelectStyle(SelectionOnlyGridSelectStyle())
+            }
+
+            DemoSectionView("Equal items") {
+                GridSelect(["Same", "Same"], selection: $equalSelection) { item, _ in
+                    Text(item)
+                        .padding(.large)
+                }
             }
 
             DemoSectionView("Icons") {

@@ -47,4 +47,15 @@ final class GridSelectTest: BaseTest {
         option.tap()
         XCTAssertTrue(option.wait(for: \.isSelected, toEqual: true, timeout: 5))
     }
+
+    func testSelectsOnlyOneOfEqualItems() {
+        let items: XCUIElementQuery = app.buttons.matching(NSPredicate(format: "label == %@", "Same"))
+        items.element(boundBy: 1).scrollIntoView(in: app)
+        XCTAssertTrue(items.element(boundBy: 1).isSelected)
+
+        items.element(boundBy: 0).tap()
+
+        XCTAssertTrue(items.element(boundBy: 0).wait(for: \.isSelected, toEqual: true, timeout: 5))
+        XCTAssertFalse(items.element(boundBy: 1).isSelected)
+    }
 }

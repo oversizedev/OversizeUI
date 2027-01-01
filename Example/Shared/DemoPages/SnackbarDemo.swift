@@ -28,9 +28,7 @@ struct SnackbarDemo: View {
                 .buttonStyle(.primary)
                 .accessibilityIdentifier("toggleSnackbarButton")
 
-                if isPresented {
-                    Snackbar("Visible", isPresented: $isPresented)
-                }
+                Snackbar("Visible", isPresented: $isPresented)
             }
         }
     }

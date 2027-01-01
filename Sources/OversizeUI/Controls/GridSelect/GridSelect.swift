@@ -11,6 +11,7 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
 
     public typealias Data = [Element]
 
+    @State private var tappedIndex: Data.Index?
     @Binding private var selection: Data.Element
 
     private let radius: Space
@@ -47,22 +48,30 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
             )
     }
 
+    private var selectedIndex: Data.Index? {
+        if let tappedIndex, data.indices.contains(tappedIndex), data[tappedIndex] == selection {
+            return tappedIndex
+        }
+        return data.lastIndex(of: selection)
+    }
+
     private var gridSelect: some View {
         LazyVGrid(
             columns: [GridItem(spacing: spacing.rawValue), GridItem(spacing: spacing.rawValue)],
             spacing: spacing.rawValue
         ) {
             ForEach(data.indices, id: \.self) { index in
-                let isSelected = data[index] == selection
+                let isSelected = selectedIndex == index
 
                 Button {
+                    tappedIndex = index
                     selection = data[index]
                     action?()
                 } label: {
                     content(data[index], isSelected)
                         .background {
                             if isSelected {
-                                getSelection(selectionStyle: style.selectionStyle)
+                                selectionSurface
                             }
                         }
                         .overlay {
@@ -81,45 +90,39 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
 
     private var selectionOverlay: some View {
         ZStack {
+            selectionBorder
             getSelectionIcon(icon: style.icon)
             selectionView()
         }
     }
 
     @ViewBuilder
-    private func getSelection(selectionStyle: GridSelectSelectionStyle) -> some View {
-        switch selectionStyle {
+    private var selectionSurface: some View {
+        if style.selectionStyle == .shadowSurface {
+            RoundedRectangle(cornerRadius: radius.rawValue, style: .continuous)
+                .fill(Color.surfacePrimary)
+                .overlay {
+                    RoundedRectangle(cornerRadius: radius.rawValue, style: .continuous)
+                        .stroke(
+                            theme.borderControls ? Color.border : Color.surfaceSecondary,
+                            lineWidth: CGFloat(theme.borderSize)
+                        )
+                }
+                .shadowElevation(.z2)
+        }
+    }
+
+    @ViewBuilder
+    private var selectionBorder: some View {
+        switch style.selectionStyle {
         case .shadowSurface:
-            RoundedRectangle(
-                cornerRadius: radius.rawValue,
-                style: .continuous
-            )
-            .fill(Color.surfacePrimary)
-            .overlay(
-                RoundedRectangle(
-                    cornerRadius: radius.rawValue,
-                    style: .continuous
-                )
-                .stroke(
-                    theme.borderControls
-                        ? Color.border
-                        : Color.surfaceSecondary,
-                    lineWidth: CGFloat(theme.borderSize)
-                )
-            )
-            .shadowElevation(.z2)
+            EmptyView()
         case .graySurface:
-            RoundedRectangle(
-                cornerRadius: radius.rawValue,
-                style: .continuous
-            )
-            .strokeBorder(Color.onSurfaceSecondary, lineWidth: 2)
+            RoundedRectangle(cornerRadius: radius.rawValue, style: .continuous)
+                .strokeBorder(Color.onSurfaceSecondary, lineWidth: 2)
         case .accentSurface:
-            RoundedRectangle(
-                cornerRadius: radius.rawValue,
-                style: .continuous
-            )
-            .strokeBorder(Color.blue, lineWidth: 2)
+            RoundedRectangle(cornerRadius: radius.rawValue, style: .continuous)
+                .strokeBorder(Color.blue, lineWidth: 2)
         }
     }
 
