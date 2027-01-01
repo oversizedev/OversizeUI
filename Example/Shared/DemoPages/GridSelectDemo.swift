@@ -7,8 +7,7 @@ import OversizeUI
 import SwiftUI
 
 struct GridSelectDemo: View {
-    private let items = ["Swift", "SwiftUI", "Xcode", "iOS"]
-
+    @State private var items = ["Swift", "SwiftUI", "Xcode", "iOS"]
     @State private var defaultSelection = "Swift"
     @State private var selectionOnly = "Swift"
 
@@ -24,6 +23,18 @@ struct GridSelectDemo: View {
                     .padding()
                 }
                 .accessibilityIdentifier("defaultGridSelect")
+
+                Button("Select iOS") {
+                    defaultSelection = "iOS"
+                }
+                .buttonStyle(.tertiary)
+                .accessibilityIdentifier("selectIOSButton")
+
+                Button("Add option") {
+                    items.append("Option \(items.count + 1)")
+                }
+                .buttonStyle(.tertiary)
+                .accessibilityIdentifier("addOptionButton")
             }
 
             DemoSectionView("Selection only") {
@@ -36,6 +47,20 @@ struct GridSelectDemo: View {
                     .padding()
                 }
                 .gridSelectStyle(SelectionOnlyGridSelectStyle())
+            }
+
+            DemoSectionView("Icons") {
+                GridSelect(items, selection: $selectionOnly) { item, _ in
+                    Text(item)
+                        .padding(.large)
+                }
+                .gridSelectStyle(.default(selected: .graySurface, icon: .checkbox()))
+
+                GridSelect(items, selection: $selectionOnly) { item, _ in
+                    Text(item)
+                        .padding(.large)
+                }
+                .gridSelectStyle(.default(selected: .accentSurface, icon: .radio()))
             }
         }
     }

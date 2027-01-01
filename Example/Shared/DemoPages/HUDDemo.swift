@@ -8,6 +8,8 @@ import SwiftUI
 
 struct HUDDemo: View {
     @State private var isPresented = false
+    @State private var presentationDate: Date?
+    @State private var visibleSeconds = 0
 
     var body: some View {
         DemoScreen {
@@ -18,12 +20,28 @@ struct HUDDemo: View {
                 .buttonStyle(.primary)
                 .accessibilityIdentifier("showHUDButton")
 
+                Button("Hide HUD") {
+                    isPresented = false
+                }
+                .buttonStyle(.tertiary)
+                .accessibilityIdentifier("hideHUDButton")
+
+                Text("Visible for \(visibleSeconds) s")
+                    .accessibilityIdentifier("visibleSeconds")
+
                 HUD("Copied", autoHide: false, isPresented: .constant(true)) {
                     Icon(Image.Base.check)
                 }
             }
         }
         .hud("Copied to clipboard", isPresented: $isPresented)
+        .onChange(of: isPresented) { _, newValue in
+            if newValue {
+                presentationDate = .now
+            } else if let presentationDate {
+                visibleSeconds = Int(Date.now.timeIntervalSince(presentationDate).rounded())
+            }
+        }
     }
 }
 

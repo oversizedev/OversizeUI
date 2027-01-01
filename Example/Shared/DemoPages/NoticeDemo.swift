@@ -20,7 +20,7 @@ struct NoticeDemo: View {
             }
 
             DemoSectionView("Closable") {
-                NoticeView("Dismissable", subtitle: "Tap the close button") {}
+                NoticeView("Dismissable", subtitle: "Tap the close button", closeAction: {})
             }
 
             DemoSectionView("With actions") {

@@ -17,6 +17,21 @@ struct URLFieldDemo: View {
                 URLField("Website", url: $url, prompt: "https://example.com")
                     .fieldLabelPosition(.overInput)
                     .accessibilityIdentifier("urlField")
+
+                Text(url?.absoluteString ?? "No URL")
+                    .accessibilityIdentifier("urlValue")
+
+                Button("Fill") {
+                    url = URL(string: "https://oversize.design")
+                }
+                .buttonStyle(.tertiary)
+                .accessibilityIdentifier("fillURLButton")
+
+                Button("Reset") {
+                    url = nil
+                }
+                .buttonStyle(.tertiary)
+                .accessibilityIdentifier("resetURLButton")
             }
         }
     }

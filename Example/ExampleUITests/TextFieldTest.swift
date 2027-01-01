@@ -51,6 +51,24 @@ final class TextFieldTest: BaseTest {
         XCTAssertTrue(app.buttons["Hide password"].firstMatch.exists)
     }
 
+    func testKeepsFocusWhenThePasswordIsRevealed() {
+        let secureField: XCUIElement = app.secureTextFields["passwordField"].firstMatch
+        XCTAssertTrue(secureField.waitToAppear())
+        secureField.scrollIntoViewAndTap(in: app)
+        secureField.typeText("Secret")
+
+        for title in ["Show password", "Hide password", "Show password"] {
+            app.buttons[title].firstMatch.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitToAppear(), title)
+        }
+
+        let field: XCUIElement = app.textFields["passwordField"].firstMatch
+        XCTAssertTrue(field.waitToAppear())
+        app.typeText("99")
+
+        XCTAssertEqual(field.value as? String, "Secret99")
+    }
+
     func testHelperSwitchesToError() {
         let toggle: XCUIElement = app.buttons["toggleHelperButton"].firstMatch
         guard toggle.waitForExistence(timeout: 5) else {
@@ -62,5 +80,10 @@ final class TextFieldTest: BaseTest {
         toggle.tap()
 
         XCTAssertTrue(app.staticTexts["Invalid email"].waitForExistence(timeout: 5))
+
+        toggle.tap()
+
+        XCTAssertTrue(app.staticTexts["Email confirmed"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Invalid email"].exists)
     }
 }

@@ -8,6 +8,7 @@ import SwiftUI
 
 struct RowDemo: View {
     @State private var isOn = true
+    @State private var filter = "Active"
 
     var body: some View {
         DemoScreen {
@@ -41,6 +42,24 @@ struct RowDemo: View {
                     Icon(Image.Base.calendar)
                 }
                 .rowLeadingSize(32)
+            }
+
+            DemoSectionView("Clear button") {
+                Row("Filter", subtitle: filter) {
+                    filter = "Opened"
+                }
+                .rowClearButton {
+                    filter = "Cleared"
+                }
+                .accessibilityIdentifier("clearableRow")
+            }
+
+            DemoSectionView("Loading and premium") {
+                Row("Loading")
+                    .loading(true)
+
+                Row("Premium") {}
+                    .premium()
             }
 
             DemoSectionView("Navigatable") {

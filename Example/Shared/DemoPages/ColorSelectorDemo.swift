@@ -19,8 +19,10 @@ struct ColorSelectorDemo: View {
             }
 
             DemoSectionView("Grid") {
-                ColorSelector(selection: $gridColor)
+                ColorSelector(selection: $gridColor, colors: [.red, .green, .blue])
                     .colorSelectorStyle(GridColorSelectorStyle())
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("gridColorSelector")
             }
         }
     }

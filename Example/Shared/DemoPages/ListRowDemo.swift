@@ -31,6 +31,17 @@ struct ListRowDemo: View {
                 })
             }
 
+            Section("Leading size") {
+                ListRow("Image", subtitle: "32 pt", leading: {
+                    Image.Base.calendar
+                })
+                .rowLeadingSize(32)
+
+                ListRow("Long title that takes more than one line in the list", subtitle: "24 pt", leading: {
+                    Image.Base.calendar.icon()
+                })
+            }
+
             Section("Buttons") {
                 ListButton("List button") {}
             }

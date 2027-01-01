@@ -59,6 +59,7 @@ enum Demos {
         #endif
         if #available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *) {
             demos.append(DemoDescriptor("Select", SelectDemo()))
+            demos.append(DemoDescriptor("MultiSelect", MultiSelectDemo()))
         }
         return demos
     }
@@ -68,6 +69,7 @@ enum Demos {
             DemoDescriptor("Checkbox", CheckboxDemo()),
             DemoDescriptor("Radio", RadioDemo()),
             DemoDescriptor("Switch", SwitchDemo()),
+            DemoDescriptor("RatingPicker", RatingPickerDemo()),
         ]
     }
 
@@ -75,6 +77,7 @@ enum Demos {
         var demos: [DemoDescriptor] = [
             DemoDescriptor("TextField", TextFieldDemo()),
             DemoDescriptor("TextBox", TextBoxDemo()),
+            DemoDescriptor("FieldEditor", FieldEditorDemo()),
         ]
         #if os(iOS)
         if #available(iOS 17.0, *) {
@@ -89,6 +92,8 @@ enum Demos {
         if #available(iOS 15.0, macOS 14.0, *) {
             demos.append(DemoDescriptor("URLField", URLFieldDemo()))
         }
+        demos.append(DemoDescriptor("TextEditor", TextEditorDemo()))
+        demos.append(DemoDescriptor("KeyboardToolbar", KeyboardToolbarDemo()))
         #endif
         return demos
     }

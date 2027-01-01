@@ -7,6 +7,8 @@ import OversizeUI
 import SwiftUI
 
 struct ButtonsDemo: View {
+    @State private var isLoading = false
+
     var body: some View {
         DemoScreen {
             DemoSectionView("Styles") {
@@ -72,6 +74,23 @@ struct ButtonsDemo: View {
                 .buttonStyle(.primary)
             }
 
+            DemoSectionView("Loading and disabled") {
+                Button("Load") {
+                    isLoading = true
+                }
+                .buttonStyle(.primary)
+                .loading(isLoading)
+                .accessibilityIdentifier("loadingButton")
+
+                Button("Disabled primary") {}
+                    .buttonStyle(.primary)
+                    .disabled(true)
+
+                Button("Disabled tertiary") {}
+                    .buttonStyle(.tertiary)
+                    .disabled(true)
+            }
+
             DemoSectionView("Radius and elevation") {
                 Button("Extra large radius") {}
                     .buttonStyle(.primary)
@@ -84,6 +103,10 @@ struct ButtonsDemo: View {
 
             #if os(iOS) || os(macOS) || os(watchOS)
             DemoSectionView("Control sizes") {
+                Button("Large") {}
+                    .buttonStyle(.secondary)
+                    .controlSize(.large)
+
                 Button("Small") {}
                     .buttonStyle(.secondary)
                     .controlSize(.small)

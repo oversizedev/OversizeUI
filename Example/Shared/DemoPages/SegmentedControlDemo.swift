@@ -9,7 +9,10 @@ import SwiftUI
 struct SegmentedControlDemo: View {
     private let items = ["One", "Two", "Three", "Four long"]
 
+    private let longItems = ["Every single day", "Once in two weeks", "At the end of the month"]
+
     @State private var selection = "One"
+    @State private var longSelection = "Every single day"
     @State private var priority: Int?
 
     var body: some View {
@@ -76,6 +79,31 @@ struct SegmentedControlDemo: View {
                     }
                 }
                 .segmentedControlStyle(.plain)
+            }
+
+            DemoSectionView("Combinations") {
+                ForEach(SegmentedControlStyle.allCases, id: \.self) { style in
+                    ForEach(SegmentedControlSelectionStyle.allCases, id: \.self) { selectionStyle in
+                        SegmentedControl(["One", "Two", "Three"], selection: $selection) { item in
+                            Text(item)
+                        }
+                        .segmentedControlStyle(style)
+                        .segmentedControlSelection(selectionStyle)
+                    }
+                }
+            }
+
+            DemoSectionView("Long titles") {
+                SegmentedControl(longItems, selection: $longSelection) { item in
+                    Text(item)
+                }
+
+                SegmentedControl(longItems, selection: $longSelection) { item in
+                    Text(item)
+                }
+                .segmentedControlStyle(.plain)
+                .segmentedControlSelection(.accent)
+                .segmentedControlLayout(.scroll)
             }
 
             DemoSectionView("Radius") {

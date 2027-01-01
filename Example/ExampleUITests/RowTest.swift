@@ -14,4 +14,29 @@ final class RowTest: BaseTest {
     func testLaunch() {
         XCTAssertTrue(app.navigationBars[controlName].waitForExistence(timeout: 5))
     }
+
+    func testTogglesTheTrailingControl() {
+        let toggle: XCUIElement = app.switches["rowToggle"].firstMatch
+        XCTAssertTrue(toggle.waitToAppear())
+        XCTAssertEqual(toggle.value as? String, "1")
+
+        toggle.switches.firstMatch.tap()
+
+        XCTAssertEqual(toggle.value as? String, "0")
+    }
+
+    func testClearButtonDoesNotRunTheRowAction() {
+        let clear: XCUIElement = app.buttons["Clear"].firstMatch
+        XCTAssertTrue(clear.waitToAppear())
+        clear.scrollIntoViewAndTap(in: app)
+
+        XCTAssertTrue(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Cleared")).firstMatch.waitToAppear())
+
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Filter")).firstMatch
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+
+        XCTAssertTrue(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Opened")).firstMatch.waitToAppear())
+    }
 }

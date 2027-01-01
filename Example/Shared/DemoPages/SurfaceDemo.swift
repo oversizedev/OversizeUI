@@ -7,6 +7,8 @@ import OversizeUI
 import SwiftUI
 
 struct SurfaceDemo: View {
+    @State private var openCount = 0
+
     var body: some View {
         DemoScreen {
             DemoSectionView("Styles") {
@@ -29,6 +31,26 @@ struct SurfaceDemo: View {
                     Text("24%")
                 }
                 .surfaceStyle(.secondary)
+            }
+
+            DemoSectionView("Action") {
+                Surface("Opened \(openCount)", subtitle: "Tap anywhere", action: { openCount += 1 }) {
+                    Text("Content")
+                }
+                .surfaceStyle(.secondary)
+                .accessibilityIdentifier("actionSurface")
+            }
+
+            DemoSectionView("Nested") {
+                Surface("Outer") {
+                    Surface("Inner") {
+                        Text("Keeps its own background")
+                    }
+                    .surfaceStyle(.primary)
+                }
+                .surfaceBackgroundColor(.surfaceTertiary)
+                .surfaceBorderColor(.accent)
+                .surfaceBorderWidth(2)
             }
 
             DemoSectionView("Rows") {
