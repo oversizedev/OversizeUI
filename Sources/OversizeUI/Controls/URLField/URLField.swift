@@ -64,9 +64,10 @@ public struct URLField: View {
             .autocorrectionDisabled()
             .onChange(of: url) { _, newValue in
                 if let newValue {
-                    guard newValue.absoluteString != urlString else { return }
                     isInvalid = false
-                    urlString = newValue.absoluteString
+                    if newValue.absoluteString != urlString {
+                        urlString = newValue.absoluteString
+                    }
                 } else if !isInvalid {
                     urlString = ""
                 }
