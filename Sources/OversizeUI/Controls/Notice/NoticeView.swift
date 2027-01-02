@@ -119,7 +119,7 @@ public struct NoticeView<A: View>: View {
                     }
                 }
 
-                #if os(iOS)
+                #if os(iOS) || os(macOS)
                 if actions != nil {
                     HStack(spacing: .small) {
                         actions
@@ -133,7 +133,7 @@ public struct NoticeView<A: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .overlay(alignment: .topTrailing) {
-            #if os(iOS)
+            #if os(iOS) || os(macOS)
             if closeAction != nil {
                 Button {
                     closeAction?()
