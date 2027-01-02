@@ -16,6 +16,7 @@ public struct MonthYearPickerSheet: View {
 
     @State private var selectedMonth: Int
     @State private var selectedYear: Int?
+    @State private var yearStripWidth: CGFloat = 0
 
     private let title: String
     private let years: [Int]
@@ -77,7 +78,7 @@ public struct MonthYearPickerSheet: View {
                 LazyHStack(spacing: 0) {
                     ForEach(years, id: \.self) { year in
                         Text(String(year))
-                            .containerRelativeFrame(.horizontal, count: 3, spacing: 0)
+                            .frame(width: yearStripWidth / 3)
                             .foregroundStyle(selectedYear == year ? Color.accent : Color.onSurfaceSecondary)
                             .headline(selectedYear == year ? .bold : .semibold)
                             .padding(.vertical, .xxSmall)
@@ -93,6 +94,12 @@ public struct MonthYearPickerSheet: View {
                     }
                 }
                 .scrollTargetLayout()
+            }
+            .contentMargins(.horizontal, yearStripWidth / 3, for: .scrollContent)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                yearStripWidth = width
             }
             .scrollPosition(id: $selectedYear, anchor: .center)
             .scrollTargetBehavior(.viewAligned)

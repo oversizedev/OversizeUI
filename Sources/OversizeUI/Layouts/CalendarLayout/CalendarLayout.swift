@@ -6,6 +6,12 @@
 import Foundation
 import SwiftUI
 
+extension DateInterval {
+    func containsDay(_ date: Date, calendar: Calendar) -> Bool {
+        date >= calendar.startOfDay(for: start) && date <= end
+    }
+}
+
 @available(iOS 18.0, *)
 @available(macOS, unavailable)
 @available(watchOS, unavailable)
@@ -177,7 +183,7 @@ public struct CalendarLayout<
                     LazyVGrid(columns: columns) {
                         Section {
                             ForEach(days[month, default: []], id: \.self) { date in
-                                if calendar.isDate(date, equalTo: month, toGranularity: .month), interval.contains(date) {
+                                if calendar.isDate(date, equalTo: month, toGranularity: .month), interval.containsDay(date, calendar: calendar) {
                                     Button {
                                         selection = date
                                     } label: {
@@ -185,7 +191,7 @@ public struct CalendarLayout<
                                             .frame(maxWidth: .infinity, alignment: .center)
                                     }
                                     .buttonStyle(.scale)
-                                } else if calendar.isDate(date, equalTo: month, toGranularity: .month), !interval.contains(date) {
+                                } else if calendar.isDate(date, equalTo: month, toGranularity: .month), !interval.containsDay(date, calendar: calendar) {
                                     Button {
                                         selection = date
                                     } label: {
