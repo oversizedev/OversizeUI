@@ -16,6 +16,7 @@ public struct MonthYearPickerSheet: View {
 
     @State private var selectedMonth: Int
     @State private var selectedYear: Int?
+    @State private var yearStripWidth: CGFloat = 0
 
     private let title: String
     private let years: [Int]
@@ -43,11 +44,11 @@ public struct MonthYearPickerSheet: View {
     }
 
     public init(
-        _ title: String = "Select Date",
+        _ title: String? = nil,
         selection: Binding<Date>,
         in range: ClosedRange<Date>? = nil
     ) {
-        self.title = title
+        self.title = title ?? Strings.selectDate
         _selection = selection
 
         let defaultStartDate = Calendar.current.date(from: DateComponents(year: 1900, month: 1, day: 1)) ?? Date()
@@ -77,7 +78,7 @@ public struct MonthYearPickerSheet: View {
                 LazyHStack(spacing: 0) {
                     ForEach(years, id: \.self) { year in
                         Text(String(year))
-                            .containerRelativeFrame(.horizontal, count: 3, spacing: 0)
+                            .frame(width: yearStripWidth / 3)
                             .foregroundStyle(selectedYear == year ? Color.accent : Color.onSurfaceSecondary)
                             .headline(selectedYear == year ? .bold : .semibold)
                             .padding(.vertical, .xxSmall)
@@ -93,6 +94,12 @@ public struct MonthYearPickerSheet: View {
                     }
                 }
                 .scrollTargetLayout()
+            }
+            .contentMargins(.horizontal, yearStripWidth / 3, for: .scrollContent)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                yearStripWidth = width
             }
             .scrollPosition(id: $selectedYear, anchor: .center)
             .scrollTargetBehavior(.viewAligned)
@@ -115,7 +122,7 @@ public struct MonthYearPickerSheet: View {
 
             Separator()
 
-            Picker("Month", selection: $selectedMonth) {
+            Picker(Strings.month, selection: $selectedMonth) {
                 ForEach(availableMonths, id: \.self) { month in
                     Text(monthName(month))
                         .tag(month)
@@ -138,7 +145,7 @@ public struct MonthYearPickerSheet: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(
-                    "Close",
+                    Strings.close,
                     systemImage: "xmark",
                     role: .cancel,
                     action: {
@@ -154,7 +161,7 @@ public struct MonthYearPickerSheet: View {
 
             ToolbarItem(placement: .primaryAction) {
                 Button(
-                    "Done",
+                    Strings.done,
                     systemImage: "checkmark",
                     action: {
                         updateSelection()

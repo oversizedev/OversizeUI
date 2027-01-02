@@ -8,7 +8,7 @@ import SwiftUI
 
 struct TypographyDemo: View {
     var body: some View {
-        DemoScreen {
+        DemoScreen("Typography") {
             DemoSectionView("Titles") {
                 Text("largeTitle").largeTitle()
                 Text("title").title()

@@ -22,6 +22,7 @@ struct ListCoverLayoutDemo: View {
                 endPoint: .bottomTrailing
             )
         }
+        .toolbarTitleDisplayMode(.inline)
     }
 }
 

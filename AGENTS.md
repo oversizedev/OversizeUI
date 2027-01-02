@@ -16,7 +16,7 @@ package (Swift tools 6.1). Minimum platforms: iOS 18, macOS 15, tvOS 18, watchOS
   - `Shapes/` and `Extensions/` drawing primitives and SwiftUI conveniences.
   - `Resources/` asset catalogs.
   - `Documentation.docc/` DocC articles, published to GitHub Pages.
-- `Templates/` SwiftGen templates for the asset code.
+- `Templates/` SwiftGen templates for the asset code and SwiftLint rules for apps.
 - `Tests/OversizeUITests/` package unit tests.
 - `Example/` multi-platform demo app and its UI tests; shared code in `Example/Shared/`.
 
@@ -44,8 +44,11 @@ package (Swift tools 6.1). Minimum platforms: iOS 18, macOS 15, tvOS 18, watchOS
 - No `+` in new file names.
 - Use design tokens: `Space` for spacing, `Elevation` (`.z0`–`.z4`) for shadows, semantic `Color`
   members, typography modifiers such as `.title2()` and `.body()`.
-- Read the theme with `@Environment(\.theme)`. `ThemeSettings` is an `ObservableObject` marked
-  `@unchecked Sendable`; do not add new `@unchecked Sendable` types.
+- Read the theme with `@Environment(\.theme)`. `ThemeSettings` is a value type over `UserDefaults`
+  tracked with Observation through `@ThemeValue`; do not add `@unchecked Sendable` types.
+- Component parameters go in this order: label, data or binding, prompt, `message:`, options, slots.
+  Content goes to `@ViewBuilder` slots; appearance goes to environment modifiers with enum values.
+- Do not add initializers for a concrete generic type (`where Label == Image`) that change layout.
 - Configure components with environment keys from `Core/EnvironmentKeys/`
   (`XYZEnvironment.swift` holds the key, its values and the view modifier).
 - Guard platform differences with `#if os(...)`. macOS defaults to visible borders and a smaller
@@ -59,6 +62,10 @@ package (Swift tools 6.1). Minimum platforms: iOS 18, macOS 15, tvOS 18, watchOS
   which opens the screen by its title from `Example/Shared/Demos.swift`.
 - New demo screens go in `Example/Shared/DemoPages/`, must be registered in `Demos.swift`, and need
   accessibility identifiers on interactive elements.
+- Demo screens use `DemoScreen("Title")` with `DemoSectionView` sections: `.content` (default) for
+  padded controls, `.rows` for `Row`-like components that bring their own margins, `.cards` for
+  components that draw their own surface. Layout and full-screen status demos use the component
+  they show as the root.
 
 ## Components and Documentation
 
@@ -66,6 +73,9 @@ package (Swift tools 6.1). Minimum platforms: iOS 18, macOS 15, tvOS 18, watchOS
   inside any `#if os` guard that wraps the type.
 - Public API changes update `README.md` and `Documentation.docc/` in the same change. Documentation
   examples must compile.
+
+- When a component's API changes, update its example in
+  `Documentation.docc/Articles/ChoosingComponents.md`; agents building screens copy from it.
 
 ## Commits and Pull Requests
 

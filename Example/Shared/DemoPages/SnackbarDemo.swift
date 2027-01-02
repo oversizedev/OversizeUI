@@ -10,8 +10,8 @@ struct SnackbarDemo: View {
     @State private var isPresented = true
 
     var body: some View {
-        DemoScreen {
-            DemoSectionView("Snackbar") {
+        DemoScreen("Snackbar") {
+            DemoSectionView("Snackbar", style: .cards) {
                 Snackbar("Changes saved", isPresented: .constant(true))
 
                 Snackbar(isPresented: .constant(true)) {
@@ -21,16 +21,14 @@ struct SnackbarDemo: View {
                 }
             }
 
-            DemoSectionView("Toggle") {
+            DemoSectionView("Toggle", style: .cards) {
                 Button("Toggle snackbar") {
                     isPresented.toggle()
                 }
                 .buttonStyle(.primary)
                 .accessibilityIdentifier("toggleSnackbarButton")
 
-                if isPresented {
-                    Snackbar("Visible", isPresented: $isPresented)
-                }
+                Snackbar("Visible", isPresented: $isPresented)
             }
         }
     }

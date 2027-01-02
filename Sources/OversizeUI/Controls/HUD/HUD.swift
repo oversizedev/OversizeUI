@@ -10,13 +10,6 @@ public struct HUD<Title: View, Icon: View>: View {
     private let isAutoHide: Bool
 
     @Binding private var isPresented: Bool
-    #if os(macOS)
-    @State private var offset: CGFloat = 200
-    #else
-    @State private var offset: CGFloat = -200
-    #endif
-
-    @State private var opacity: CGFloat = 0
 
     // MARK: Initializers
 
@@ -32,49 +25,35 @@ public struct HUD<Title: View, Icon: View>: View {
     }
 
     public var body: some View {
-        content
-            .padding(.small)
-            .opacity(opacity)
-            .offset(y: offset)
-            .onChange(of: isPresented) { present in
-                if present {
-                    if offset == 0 {
-                        dismissAnimated()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            presentAnimated()
-                        }
-                    } else {
-                        presentAnimated()
-                    }
-                } else {
-                    dismissAnimated()
-                }
+        ZStack {
+            if isPresented {
+                content
+                    .padding(.small)
+                    .transition(.offset(y: hiddenOffset).combined(with: .opacity))
             }
-    }
-
-    private func presentAnimated() {
-        withAnimation {
-            offset = 0
-            opacity = 1
         }
-        if isAutoHide {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-                withAnimation {
-                    isPresented = false
-                }
-            }
+        .animation(.default, value: isPresented)
+        .task(id: isPresented) {
+            await hideAfterDelay()
         }
     }
 
-    private func dismissAnimated() {
-        withAnimation {
-            #if os(macOS)
-            offset = 200
-            #else
-            offset = -200
-            #endif
-            opacity = 0
+    private var hiddenOffset: CGFloat {
+        #if os(macOS)
+        200
+        #else
+        -200
+        #endif
+    }
+
+    private func hideAfterDelay() async {
+        guard isPresented, isAutoHide else { return }
+        do {
+            try await Task.sleep(for: .seconds(5))
+        } catch {
+            return
         }
+        isPresented = false
     }
 }
 
@@ -142,9 +121,9 @@ public extension View {
         }
     }
 
-    func hudLoader(_ text: String = "Loading", isPresented: Binding<Bool>) -> some View {
+    func hudLoader(_ text: String? = nil, isPresented: Binding<Bool>) -> some View {
         overlay(alignment: .bottomTrailing) {
-            HUD(text, autoHide: false, isPresented: isPresented) {
+            HUD(text ?? Strings.loading, autoHide: false, isPresented: isPresented) {
                 ProgressView()
             }
         }
@@ -176,9 +155,9 @@ public extension View {
         }
     }
 
-    func hudLoader(_ text: String = "Loading", isPresented: Binding<Bool>) -> some View {
+    func hudLoader(_ text: String? = nil, isPresented: Binding<Bool>) -> some View {
         overlay(alignment: .top) {
-            HUD(text, autoHide: false, isPresented: isPresented) {
+            HUD(text ?? Strings.loading, autoHide: false, isPresented: isPresented) {
                 ProgressView()
             }
         }

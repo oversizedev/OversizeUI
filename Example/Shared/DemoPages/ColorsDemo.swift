@@ -35,7 +35,7 @@ struct ColorsDemo: View {
     ]
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("Colors") {
             DemoSectionView("Background") {
                 swatches(backgrounds)
             }

@@ -8,7 +8,7 @@ import SwiftUI
 
 struct TextBoxDemo: View {
     var body: some View {
-        DemoScreen {
+        DemoScreen("TextBox") {
             DemoSectionView("Text box") {
                 TextBox(title: "Title only")
 

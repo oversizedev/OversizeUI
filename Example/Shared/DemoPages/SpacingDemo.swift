@@ -21,7 +21,7 @@ struct SpacingDemo: View {
     ]
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("Spacing") {
             DemoSectionView("Scale") {
                 ForEach(spaces, id: \.0) { name, space in
                     HStack(spacing: .small) {

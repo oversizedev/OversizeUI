@@ -35,6 +35,7 @@ public struct EmptyStateView<Actions: View>: View {
         macOSContentView
         #else
         contenView
+            .scrollsWhenClipped()
         #endif
     }
 
@@ -42,6 +43,8 @@ public struct EmptyStateView<Actions: View>: View {
         VStack(alignment: .center, spacing: type == .compact ? .medium : .large) {
             if let image {
                 image
+                    .resizable()
+                    .scaledToFit()
                     .frame(
                         width: type == .compact ? 64 : 128,
                         height: type == .compact ? 64 : 128,

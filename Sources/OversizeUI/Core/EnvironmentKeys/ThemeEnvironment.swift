@@ -5,10 +5,8 @@
 
 import SwiftUI
 
-private let defaultThemeSettings = ThemeSettings()
-
 public extension EnvironmentValues {
-    @Entry var theme: ThemeSettings = defaultThemeSettings
+    @Entry var theme: ThemeSettings = .init()
 }
 
 public extension View {

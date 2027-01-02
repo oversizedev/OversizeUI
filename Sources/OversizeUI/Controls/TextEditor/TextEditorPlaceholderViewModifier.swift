@@ -8,7 +8,6 @@ import SwiftUI
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct TextEditorPlaceholderViewModifier: ViewModifier {
-    @Environment(\.theme) private var theme: ThemeSettings
     @Environment(\.fieldLabelPosition) private var fieldPlaceholderPosition: FieldLabelPosition
     @Binding private var text: String
     private let placeholder: String
@@ -35,14 +34,11 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
                 .headline(.medium)
                 .onSurfacePrimary()
                 .background {
-                    ZStack {
-                        RoundedRectangle(
-                            cornerRadius: fieldRadius,
-                            style: .continuous
-                        )
-                        .fill(isFocused ? Color.surfacePrimary : Color.surfaceSecondary)
-                        overlay
-                    }
+                    FieldBackground(
+                        fill: isFocused ? .surfacePrimary : .surfaceSecondary,
+                        radius: fieldRadius,
+                        isFocused: isFocused
+                    )
                     .overlay(alignment: .topLeading) {
                         labelTextView
                     }
@@ -50,9 +46,31 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
                 .frame(minHeight: .xxxLarge)
                 .focused($isFocused)
                 .scrollContentBackground(.hidden)
+                .accessibilityLabel(placeholder)
                 .animation(.easeIn(duration: 0.15), value: text)
+                #if os(iOS) || os(visionOS)
+                .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidChangeNotification)) { notification in
+                    guard let textView = notification.object as? UITextView else { return }
+                    revealCaret(in: textView)
+                }
+                #endif
         }
     }
+
+    #if os(iOS) || os(visionOS)
+    private func revealCaret(in textView: UITextView) {
+        guard isFocused, textView.isFirstResponder else { return }
+        Task {
+            do {
+                try await Task.sleep(for: .milliseconds(50))
+            } catch {
+                return
+            }
+            guard let position = textView.selectedTextRange?.end else { return }
+            textView.scrollIntoVisibleArea(textView.caretRect(for: position), margin: .medium)
+        }
+    }
+    #endif
 
     private var fieldRadius: CGFloat {
         #if os(macOS)
@@ -100,6 +118,24 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
         }
     }
 
+    private var defaultPlaceholderPadding: SwiftUI.EdgeInsets {
+        #if os(macOS)
+        return .init(
+            top: padding.top,
+            leading: padding.leading + 5,
+            bottom: padding.bottom,
+            trailing: padding.trailing
+        )
+        #else
+        return .init(
+            top: padding.top + 8,
+            leading: padding.leading + 5,
+            bottom: padding.bottom,
+            trailing: padding.trailing
+        )
+        #endif
+    }
+
     var labelPadding: SwiftUI.EdgeInsets {
         switch fieldPlaceholderPosition {
         case .default, .adjacent:
@@ -119,10 +155,10 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
         case .default:
             if text.isEmpty {
                 Text(placeholder)
-                    .subheadline()
+                    .headline(.medium)
                     .onSurfaceTertiary()
                     .opacity(0.7)
-                    .padding(labelPadding)
+                    .padding(defaultPlaceholderPadding)
             }
         case .adjacent:
             EmptyView()
@@ -134,21 +170,6 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
                 .opacity(0.7)
                 .padding(labelPadding)
                 .offset(y: text.isEmpty ? 0 : -6)
-        }
-    }
-
-    var overlay: some View {
-        RoundedRectangle(cornerRadius: fieldRadius, style: .continuous)
-            .stroke(overlayBorderColor, lineWidth: isFocused ? 2 : CGFloat(theme.borderSize))
-    }
-
-    var overlayBorderColor: Color {
-        if isFocused {
-            Color.accentColor
-        } else if theme.borderTextFields {
-            Color.border
-        } else {
-            Color.clear
         }
     }
 }

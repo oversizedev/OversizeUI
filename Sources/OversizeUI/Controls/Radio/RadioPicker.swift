@@ -7,7 +7,6 @@ import SwiftUI
 
 public struct RadioPicker<Element: Equatable, Content: View>: View {
     public typealias Data = [Element]
-    @State private var selectedIndex: Data.Index?
     @Binding private var selection: Data.Element
     private let data: Data
     private var defaultSelection: Bool
@@ -34,23 +33,22 @@ public struct RadioPicker<Element: Equatable, Content: View>: View {
     public var body: some View {
         VStack(spacing: 24) {
             ForEach(data.indices, id: \.self) { index in
-                Radio(isOn: selectedIndex == index, alignment: alignment, verticalAlignment: verticalAlignment) {
-                    selectedIndex = index
+                Radio(isOn: index == selectedIndex, alignment: alignment, verticalAlignment: verticalAlignment) {
                     selection = data[index]
                 } label: {
                     content(data[index])
                 }
-                .onChange(of: selection) { value in
-                    if value == data[index] {
-                        selectedIndex = index
-                    }
-                }
             }
-            .onAppear {
-                if defaultSelection {
-                    selectedIndex = 0
-                }
-            }
+        }
+    }
+
+    private var selectedIndex: Data.Index? {
+        if let index = data.firstIndex(of: selection) {
+            index
+        } else if defaultSelection {
+            data.indices.first
+        } else {
+            nil
         }
     }
 }

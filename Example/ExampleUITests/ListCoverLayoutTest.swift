@@ -14,4 +14,5 @@ final class ListCoverLayoutTest: BaseTest {
     func testLaunch() {
         XCTAssertTrue(app.navigationBars[controlName].waitForExistence(timeout: 5))
     }
+
 }

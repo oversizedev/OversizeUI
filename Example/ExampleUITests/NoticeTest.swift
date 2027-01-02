@@ -14,4 +14,8 @@ final class NoticeTest: BaseTest {
     func testLaunch() {
         XCTAssertTrue(app.navigationBars[controlName].waitForExistence(timeout: 5))
     }
+
+    func testNamesTheCloseButton() {
+        XCTAssertTrue(app.buttons["Close"].firstMatch.waitToAppear())
+    }
 }

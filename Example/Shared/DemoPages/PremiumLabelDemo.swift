@@ -8,7 +8,7 @@ import SwiftUI
 
 struct PremiumLabelDemo: View {
     var body: some View {
-        DemoScreen {
+        DemoScreen("PremiumLabel") {
             DemoSectionView("Premium label") {
                 PremiumLabel()
 

@@ -12,15 +12,17 @@ struct ColorSelectorDemo: View {
     @State private var gridColor: Color = .blue
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("ColorSelector") {
             DemoSectionView("Horizontal") {
                 ColorSelector(selection: $horizontalColor)
                     .colorSelectorStyle(HorizontalColorSelectorStyle())
             }
 
             DemoSectionView("Grid") {
-                ColorSelector(selection: $gridColor)
+                ColorSelector(selection: $gridColor, colors: [.red, .green, .blue])
                     .colorSelectorStyle(GridColorSelectorStyle())
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("gridColorSelector")
             }
         }
     }

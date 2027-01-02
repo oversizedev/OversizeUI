@@ -7,8 +7,10 @@ import OversizeUI
 import SwiftUI
 
 struct ButtonsDemo: View {
+    @State private var isLoading = false
+
     var body: some View {
-        DemoScreen {
+        DemoScreen("Buttons") {
             DemoSectionView("Styles") {
                 Button("Primary") {}
                     .buttonStyle(.primary)
@@ -21,6 +23,33 @@ struct ButtonsDemo: View {
 
                 Button("Quaternary") {}
                     .buttonStyle(.quaternary)
+            }
+
+            DemoSectionView("Width") {
+                Button("Fit") {}
+                    .buttonStyle(.primary)
+                    .buttonWidth(.fit)
+                    .accessibilityIdentifier("fitButton")
+
+                Button("Fill") {}
+                    .buttonStyle(.primary)
+                    .buttonWidth(.fill)
+                    .controlSize(.small)
+                    .accessibilityIdentifier("fillButton")
+            }
+
+            DemoSectionView("Icon and title") {
+                Button {} label: {
+                    Label {
+                        Text("Search")
+                    } icon: {
+                        Icon(Image.Base.search)
+                            .iconColor(.onPrimary)
+                    }
+                }
+                .buttonStyle(.primary)
+                .labelStyle(.button)
+                .accent()
             }
 
             DemoSectionView("Accent") {
@@ -45,18 +74,41 @@ struct ButtonsDemo: View {
                 .buttonStyle(.primary)
             }
 
-            DemoSectionView("Radius and elevation") {
-                Button("Extra large radius") {}
-                    .buttonStyle(.primary)
-                    .controlRadius(.xLarge)
+            DemoSectionView("Loading and disabled") {
+                Button("Load") {
+                    isLoading = true
+                }
+                .buttonStyle(.primary)
+                .loading(isLoading)
+                .accessibilityIdentifier("loadingButton")
 
-                Button("Elevated") {}
-                    .buttonStyle(.secondary)
-                    .elevation(.z2)
+                Button("Disabled primary") {}
+                    .buttonStyle(.primary)
+                    .disabled(true)
+
+                Button("Disabled tertiary") {}
+                    .buttonStyle(.tertiary)
+                    .disabled(true)
+            }
+
+            if #unavailable(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0) {
+                DemoSectionView("Radius and elevation") {
+                    Button("Extra large radius") {}
+                        .buttonStyle(.primary)
+                        .controlRadius(.xLarge)
+
+                    Button("Elevated") {}
+                        .buttonStyle(.secondary)
+                        .elevation(.z2)
+                }
             }
 
             #if os(iOS) || os(macOS) || os(watchOS)
             DemoSectionView("Control sizes") {
+                Button("Large") {}
+                    .buttonStyle(.secondary)
+                    .controlSize(.large)
+
                 Button("Small") {}
                     .buttonStyle(.secondary)
                     .controlSize(.small)

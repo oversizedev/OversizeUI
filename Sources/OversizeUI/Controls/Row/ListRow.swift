@@ -16,9 +16,6 @@ public struct ListRow<LeadingLabel: View, TrailingLabel: View>: View {
     private let title: String
     private let subtitle: String?
 
-    private let leadingSize: CGSize?
-    private let leadingRadius: CGFloat?
-
     private let leadingLabel: LeadingLabel?
     private let trailingLabel: TrailingLabel?
 
@@ -35,13 +32,27 @@ public struct ListRow<LeadingLabel: View, TrailingLabel: View>: View {
         @ViewBuilder leading: () -> LeadingLabel,
         @ViewBuilder trailing: () -> TrailingLabel
     ) {
+        self.init(
+            title: title,
+            subtitle: subtitle,
+            action: action,
+            leadingLabel: leading(),
+            trailingLabel: trailing()
+        )
+    }
+
+    private init(
+        title: String,
+        subtitle: String?,
+        action: (() -> Void)?,
+        leadingLabel: LeadingLabel?,
+        trailingLabel: TrailingLabel?
+    ) {
         self.title = title
         self.subtitle = subtitle
-        leadingLabel = leading()
-        trailingLabel = trailing()
-        leadingSize = nil
-        leadingRadius = nil
         self.action = action
+        self.leadingLabel = leadingLabel
+        self.trailingLabel = trailingLabel
     }
 
     private var resolvedAction: (() -> Void)? {
@@ -76,11 +87,10 @@ public struct ListRow<LeadingLabel: View, TrailingLabel: View>: View {
 
     private var content: some View {
         HStack(spacing: .zero) {
-            leadingLabel
-                .scaledToFill()
-                .frame(width: leadingSize?.width, height: leadingSize?.height)
-                .cornerRadius(leadingRadius ?? 0)
-                .padding(.trailing, leadingSpace)
+            if let leadingLabel {
+                RowLeadingView(leadingLabel, hasSubtitle: subtitle != nil)
+                    .padding(.trailing, leadingSpace)
+            }
 
             text
 
@@ -123,7 +133,7 @@ public struct ListRow<LeadingLabel: View, TrailingLabel: View>: View {
     @ViewBuilder
     private var premiumLabel: some View {
         if isPremiumOption, premiumStatus == false {
-            PremiumLabel(text: "Pro", size: .small)
+            PremiumLabel(size: .small)
                 .padding(.leading, .small)
         }
     }
@@ -189,64 +199,7 @@ public extension ListRow {
     }
 }
 
-// MARK: - Image init
-
-public extension ListRow where LeadingLabel == Image, TrailingLabel == EmptyView {
-    init(
-        _ title: String,
-        subtitle: String? = nil,
-        action: (() -> Void)? = nil,
-        @ViewBuilder leading: () -> LeadingLabel
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        leadingLabel = leading().resizable()
-        trailingLabel = nil
-        #if os(macOS)
-        leadingSize = .init(
-            width: subtitle == nil ? 20 : 40,
-            height: subtitle == nil ? 20 : 40
-        )
-        #else
-        leadingSize = .init(
-            width: subtitle == nil ? 24 : 48,
-            height: subtitle == nil ? 24 : 48
-        )
-        #endif
-        leadingRadius = 4
-        self.action = action
-    }
-}
-
-public extension ListRow where LeadingLabel == Image {
-    init(
-        _ title: String,
-        subtitle: String? = nil,
-        action: (() -> Void)? = nil,
-        @ViewBuilder leading: () -> LeadingLabel,
-        @ViewBuilder trailing: () -> TrailingLabel
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        leadingLabel = leading().resizable()
-        trailingLabel = trailing()
-        #if os(macOS)
-        leadingSize = .init(
-            width: subtitle == nil ? 20 : 40,
-            height: subtitle == nil ? 20 : 40
-        )
-        #else
-        leadingSize = .init(
-            width: subtitle == nil ? 24 : 48,
-            height: subtitle == nil ? 24 : 48
-        )
-        #endif
-        leadingRadius = 4
-        self.action = action
-    }
-}
-
-// MARK: - EmptyView
+// MARK: - Inits
 
 public extension ListRow where LeadingLabel == EmptyView, TrailingLabel == EmptyView {
     init(
@@ -254,13 +207,7 @@ public extension ListRow where LeadingLabel == EmptyView, TrailingLabel == Empty
         subtitle: String? = nil,
         action: (() -> Void)? = nil
     ) {
-        self.title = title
-        self.subtitle = subtitle
-        leadingLabel = nil
-        trailingLabel = nil
-        leadingSize = nil
-        leadingRadius = nil
-        self.action = action
+        self.init(title: title, subtitle: subtitle, action: action, leadingLabel: nil, trailingLabel: nil)
     }
 }
 
@@ -271,13 +218,15 @@ public extension ListRow where TrailingLabel == EmptyView {
         action: (() -> Void)? = nil,
         @ViewBuilder leading: () -> LeadingLabel
     ) {
-        self.title = title
-        self.subtitle = subtitle
-        leadingLabel = leading()
-        trailingLabel = nil
-        leadingSize = nil
-        leadingRadius = nil
-        self.action = action
+        self.init(title: title, subtitle: subtitle, action: action, leadingLabel: leading(), trailingLabel: nil)
+    }
+
+    init(
+        _ title: String,
+        subtitle: String? = nil,
+        @ViewBuilder leading: () -> LeadingLabel
+    ) {
+        self.init(title: title, subtitle: subtitle, action: nil, leadingLabel: leading(), trailingLabel: nil)
     }
 }
 
@@ -288,13 +237,7 @@ public extension ListRow where LeadingLabel == EmptyView {
         action: (() -> Void)? = nil,
         @ViewBuilder trailing: () -> TrailingLabel
     ) {
-        self.title = title
-        self.subtitle = subtitle
-        leadingLabel = nil
-        trailingLabel = trailing()
-        leadingSize = nil
-        leadingRadius = nil
-        self.action = action
+        self.init(title: title, subtitle: subtitle, action: action, leadingLabel: nil, trailingLabel: trailing())
     }
 }
 

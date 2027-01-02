@@ -18,6 +18,9 @@ VStack {
 }
 ```
 
+The HUD hides itself after 5 seconds and the snackbar after 30. Pass `autoHide: false` to keep a HUD,
+or use `hudLoader(_:isPresented:)` for a running task.
+
 ## Loader
 
 Not available on watchOS.

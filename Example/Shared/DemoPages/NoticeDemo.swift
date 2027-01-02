@@ -8,22 +8,22 @@ import SwiftUI
 
 struct NoticeDemo: View {
     var body: some View {
-        DemoScreen {
-            DemoSectionView("Basic") {
+        DemoScreen("Notice") {
+            DemoSectionView("Basic", style: .cards) {
                 NoticeView("Title")
 
                 NoticeView("Title", subtitle: "With a supporting subtitle")
             }
 
-            DemoSectionView("With image") {
+            DemoSectionView("With image", style: .cards) {
                 NoticeView("Backup ready", subtitle: "Your data is safe", image: Image.Base.shieldDone)
             }
 
-            DemoSectionView("Closable") {
-                NoticeView("Dismissable", subtitle: "Tap the close button") {}
+            DemoSectionView("Closable", style: .cards) {
+                NoticeView("Dismissable", subtitle: "Tap the close button", closeAction: {})
             }
 
-            DemoSectionView("With actions") {
+            DemoSectionView("With actions", style: .cards) {
                 NoticeView("Update available", subtitle: "Version 2.0 is ready to install") {
                     Button("Update") {}
                     Button("Later") {}

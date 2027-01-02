@@ -58,6 +58,12 @@ public struct ColorSelector: View {
                                             selection = color
                                         }
                                         .padding(6)
+                                        .accessibilityElement()
+                                        .accessibilityLabel(color.accessibilityName)
+                                        .accessibilityAddTraits(color == selection ? [.isButton, .isSelected] : .isButton)
+                                        .accessibilityAction {
+                                            selection = color
+                                        }
                                     #endif
 
                                     if color == selection {

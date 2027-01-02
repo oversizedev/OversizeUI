@@ -8,7 +8,7 @@ import SwiftUI
 
 struct StacksDemo: View {
     var body: some View {
-        DemoScreen {
+        DemoScreen("Stacks") {
             DemoSectionView("Leading") {
                 LeadingVStack(spacing: .xxSmall) {
                     Text("First")

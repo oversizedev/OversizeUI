@@ -55,6 +55,7 @@ struct RootView: View {
 ### Getting Started
 
 - <doc:GettingStarted>
+- <doc:ChoosingComponents>
 - <doc:Architecture>
 - <doc:Theming>
 
@@ -74,9 +75,10 @@ struct RootView: View {
 - ``ColorSelector``
 - ``GridSelect``
 - ``Icon``
+- ``InputField``
 - <doc:TextField>
 - ``Row``
-- <doc:SegmentedControl>
+- ``SegmentedControl``
 - ``Select``
 - ``Surface``
 - ``NoticeView``

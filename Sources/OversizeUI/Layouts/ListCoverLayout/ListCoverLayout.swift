@@ -46,27 +46,7 @@ public struct ListCoverLayout<
                     .frame(height: coverStretchHeight)
                     .offset(y: coverScrollOffset)
 
-                SwiftUI.List(selection: $selection) {
-                    #if os(macOS)
-                    Color.clear
-                        .frame(height: spacerRowHeight)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .selectionDisabled()
-                        .background {
-                            ListScrollOffsetReader { offset in
-                                scrollOffset = offset
-                            }
-                        }
-                    #endif
-                    SwiftUI.Group(sections: content) { sections in
-                        SwiftUI.ForEach(sections) { section in
-                            ListLayoutSectionView(section: section)
-                        }
-                    }
-                    .environment(\.listLayoutStyle, listStyle)
-                }
+                sectionedList
                 .navigationTitle(title)
                 .environment(\.defaultMinListHeaderHeight, 40)
                 .environment(\.defaultMinListRowHeight, 56)
@@ -118,6 +98,44 @@ public struct ListCoverLayout<
         #endif
 
         return styledList
+    }
+
+    @ViewBuilder
+    private var sectionedList: some View {
+        #if os(macOS)
+        SwiftUI.Group(sections: content) { sections in
+            SwiftUI.List(selection: $selection) {
+                Color.clear
+                    .frame(height: spacerRowHeight)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .selectionDisabled()
+                    .background {
+                        ListScrollOffsetReader { offset in
+                            scrollOffset = offset
+                        }
+                    }
+                sectionViews(sections)
+            }
+        }
+        #else
+        SwiftUI.List(selection: $selection) {
+            SwiftUI.Group(sections: content) { sections in
+                sectionViews(sections)
+            }
+        }
+        #endif
+    }
+
+    private func sectionViews(_ sections: SectionCollection) -> some View {
+        SwiftUI.ForEach(sections) { section in
+            ListLayoutSectionView(
+                section: section,
+                isSelectable: SelectionValue.self != Never.self
+            )
+        }
+        .environment(\.listLayoutStyle, listStyle)
     }
 
     private var backgroundView: some View {

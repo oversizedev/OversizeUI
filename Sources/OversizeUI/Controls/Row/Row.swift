@@ -19,9 +19,6 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
     private let title: String
     private let subtitle: String?
 
-    private let leadingSize: CGSize?
-    private let leadingRadius: CGFloat?
-
     private let leadingLabel: LeadingLabel?
     private let trailingLabel: TrailingLabel?
 
@@ -29,10 +26,8 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
 
     private var isPremiumOption = false
 
-    private var iconBackgroundColor: Color?
-
-    private var сlearButtonStyle: RowClearIconStyle = .default
-    private var сlearAction: (() -> Void)?
+    private var clearButtonStyle: RowClearIconStyle = .default
+    private var clearAction: (() -> Void)?
 
     private var leadingSpace: CGFloat = .small
 
@@ -45,13 +40,27 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
         @ViewBuilder leading: () -> LeadingLabel,
         @ViewBuilder trailing: () -> TrailingLabel
     ) {
+        self.init(
+            title: title,
+            subtitle: subtitle,
+            action: action,
+            leadingLabel: leading(),
+            trailingLabel: trailing()
+        )
+    }
+
+    private init(
+        title: String,
+        subtitle: String?,
+        action: (() -> Void)?,
+        leadingLabel: LeadingLabel?,
+        trailingLabel: TrailingLabel?
+    ) {
         self.title = title
         self.subtitle = subtitle
         self.action = action
-        leadingLabel = leading()
-        trailingLabel = trailing()
-        leadingSize = nil
-        leadingRadius = nil
+        self.leadingLabel = leadingLabel
+        self.trailingLabel = trailingLabel
     }
 
     public var body: some View {
@@ -71,8 +80,10 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
 
     private var content: some View {
         HStack(spacing: .zero) {
-            leading
-                .padding(.trailing, leadingSpace)
+            if let leadingLabel {
+                RowLeadingView(leadingLabel, hasSubtitle: subtitle != nil)
+                    .padding(.trailing, leadingSpace)
+            }
 
             text
 
@@ -80,13 +91,13 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
 
             if isLoading {
                 ProgressView()
-                    .padding(.trailing, .xSmall)
+                    .padding(.leading, .xxSmall)
                     #if os(macOS)
                     .controlSize(.small)
                     #endif
             }
 
-            сlearButton
+            clearButton
 
             trailingLabel
                 .padding(.leading, .xxSmall)
@@ -97,19 +108,6 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
             }
         }
         .padding(controlMargins)
-    }
-
-    @ViewBuilder
-    private var leading: some View {
-        let sizedLabel = leadingLabel
-            .scaledToFill()
-            .frame(width: leadingSize?.width, height: leadingSize?.height)
-
-        if let leadingRadius {
-            sizedLabel.clipShape(.rect(cornerRadius: leadingRadius))
-        } else {
-            sizedLabel
-        }
     }
 
     private var text: some View {
@@ -130,27 +128,31 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
     }
 
     @ViewBuilder
-    private var сlearButton: some View {
-        if сlearAction != nil {
+    private var clearButton: some View {
+        if clearAction != nil {
             Button {
-                сlearAction?()
+                clearAction?()
             } label: {
                 ZStack {
                     Image.Base.Close.mini.icon(.onSurfaceTertiary)
                         .background(
                             RoundedRectangle(cornerRadius: .small, style: .continuous)
                                 .fillSurfaceSecondary()
-                                .opacity(сlearButtonStyle == .onSurface ? 1 : 0)
+                                .opacity(clearButtonStyle == .onSurface ? 1 : 0)
                         )
                 }
             }
+            .accessibilityLabel(Strings.clear)
+            #if os(macOS)
+            .buttonStyle(.plain)
+            #endif
         }
     }
 
     @ViewBuilder
     private var premiumLabel: some View {
         if isPremiumOption, premiumStatus == false {
-            PremiumLabel(text: "Pro", size: .small)
+            PremiumLabel(size: .small)
                 .padding(.leading, .small)
         }
     }
@@ -203,16 +205,15 @@ public extension Row {
         return control
     }
 
-    func rowIconBackgroundColor(_ color: Color?) -> Row {
-        var control = self
-        control.iconBackgroundColor = color
-        return control
+    @available(*, deprecated, message: "Has no effect. Use iconOnSurface(_:surfaceColor:) on the leading icon")
+    func rowIconBackgroundColor(_: Color?) -> Row {
+        self
     }
 
     func rowClearButton(style: RowClearIconStyle = .default, action: (() -> Void)?) -> Row {
         var control = self
-        control.сlearButtonStyle = style
-        control.сlearAction = action
+        control.clearButtonStyle = style
+        control.clearAction = action
         return control
     }
 
@@ -230,129 +231,16 @@ public extension Row {
 }
 
 public extension View {
-    func rowOnSurface(_ elevation: Elevation = .z4, backgroundColor: Color? = nil) -> some View {
+    func rowOnSurface(_ elevation: Elevation = .z0, backgroundColor: Color? = nil) -> some View {
         Surface {
             self.rowContentMargins(.zero)
         }
         .surfaceBackgroundColor(backgroundColor)
-        .elevation(elevation)
+        .surfaceElevation(elevation)
     }
 }
 
-// MARK: - Image init
-
-public extension Row where LeadingLabel == Image, TrailingLabel == EmptyView {
-    init(
-        _ title: String,
-        subtitle: String? = nil,
-        action: (() -> Void)? = nil,
-        @ViewBuilder leading: () -> LeadingLabel
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.action = action
-        leadingLabel = leading().resizable()
-        trailingLabel = nil
-        #if os(macOS)
-        leadingSize = .init(
-            width: subtitle == nil ? 20 : 40,
-            height: subtitle == nil ? 20 : 40
-        )
-        #else
-        leadingSize = .init(
-            width: subtitle == nil ? 24 : 48,
-            height: subtitle == nil ? 24 : 48
-        )
-        #endif
-        leadingRadius = 4
-    }
-}
-
-public extension Row where LeadingLabel == Image, TrailingLabel == EmptyView {
-    init(
-        _ title: String,
-        subtitle: String? = nil,
-        @ViewBuilder leading: () -> LeadingLabel
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        action = nil
-        leadingLabel = leading().resizable()
-        trailingLabel = nil
-        #if os(macOS)
-        leadingSize = .init(
-            width: subtitle == nil ? 20 : 40,
-            height: subtitle == nil ? 20 : 40
-        )
-        #else
-        leadingSize = .init(
-            width: subtitle == nil ? 24 : 48,
-            height: subtitle == nil ? 24 : 48
-        )
-        #endif
-        leadingRadius = 4
-    }
-}
-
-public extension Row where LeadingLabel == Image {
-    init(
-        _ title: String,
-        subtitle: String? = nil,
-        @ViewBuilder leading: () -> LeadingLabel,
-        @ViewBuilder trailing: () -> TrailingLabel
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        action = nil
-        leadingLabel = leading()
-            .resizable()
-        trailingLabel = trailing()
-        #if os(macOS)
-        leadingSize = .init(
-            width: subtitle == nil ? 20 : 40,
-            height: subtitle == nil ? 20 : 40
-        )
-        #else
-        leadingSize = .init(
-            width: subtitle == nil ? 24 : 48,
-            height: subtitle == nil ? 24 : 48
-        )
-        #endif
-        leadingRadius = 4
-    }
-}
-
-public extension Row where LeadingLabel == Image {
-    init(
-        _ title: String,
-        subtitle: String? = nil,
-        action: (() -> Void)? = nil,
-        @ViewBuilder leading: () -> LeadingLabel,
-        @ViewBuilder trailing: () -> TrailingLabel
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.action = action
-        leadingLabel = leading()
-            .resizable()
-        // .renderingMode(.template)
-        trailingLabel = trailing()
-        #if os(macOS)
-        leadingSize = .init(
-            width: subtitle == nil ? 20 : 40,
-            height: subtitle == nil ? 20 : 40
-        )
-        #else
-        leadingSize = .init(
-            width: subtitle == nil ? 24 : 48,
-            height: subtitle == nil ? 24 : 48
-        )
-        #endif
-        leadingRadius = 4
-    }
-}
-
-// MARK: - EmptyView
+// MARK: - Inits
 
 public extension Row where LeadingLabel == EmptyView, TrailingLabel == EmptyView {
     init(
@@ -360,13 +248,7 @@ public extension Row where LeadingLabel == EmptyView, TrailingLabel == EmptyView
         subtitle: String? = nil,
         action: (() -> Void)? = nil
     ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.action = action
-        leadingLabel = nil
-        trailingLabel = nil
-        leadingSize = nil
-        leadingRadius = nil
+        self.init(title: title, subtitle: subtitle, action: action, leadingLabel: nil, trailingLabel: nil)
     }
 }
 
@@ -377,13 +259,7 @@ public extension Row where TrailingLabel == EmptyView {
         action: (() -> Void)? = nil,
         @ViewBuilder leading: () -> LeadingLabel
     ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.action = action
-        leadingLabel = leading()
-        trailingLabel = nil
-        leadingSize = nil
-        leadingRadius = nil
+        self.init(title: title, subtitle: subtitle, action: action, leadingLabel: leading(), trailingLabel: nil)
     }
 
     init(
@@ -391,13 +267,7 @@ public extension Row where TrailingLabel == EmptyView {
         subtitle: String? = nil,
         @ViewBuilder leading: () -> LeadingLabel
     ) {
-        self.title = title
-        self.subtitle = subtitle
-        action = nil
-        leadingLabel = leading()
-        trailingLabel = nil
-        leadingSize = nil
-        leadingRadius = nil
+        self.init(title: title, subtitle: subtitle, action: nil, leadingLabel: leading(), trailingLabel: nil)
     }
 }
 
@@ -408,13 +278,7 @@ public extension Row where LeadingLabel == EmptyView {
         action: (() -> Void)? = nil,
         @ViewBuilder trailing: () -> TrailingLabel
     ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.action = action
-        leadingLabel = nil
-        trailingLabel = trailing()
-        leadingSize = nil
-        leadingRadius = nil
+        self.init(title: title, subtitle: subtitle, action: action, leadingLabel: nil, trailingLabel: trailing())
     }
 }
 

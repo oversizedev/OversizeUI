@@ -8,7 +8,7 @@ import SwiftUI
 
 struct SeparatorDemo: View {
     var body: some View {
-        DemoScreen {
+        DemoScreen("Separator") {
             DemoSectionView("Separator") {
                 Text("Above")
 

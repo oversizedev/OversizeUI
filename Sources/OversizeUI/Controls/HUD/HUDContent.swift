@@ -24,12 +24,15 @@ public struct HUDContent<Title: View, Icon: View>: View {
         HStack(spacing: .xxSmall) {
             if icon != nil {
                 icon
+                    #if os(macOS)
+                    .iconColor(Color.backgroundPrimary)
+                    #endif
             }
             if let text {
                 Text(text)
                     .body(.medium)
                     #if os(macOS)
-                    .foregroundColor(Color.onPrimary)
+                    .foregroundColor(Color.backgroundPrimary)
                     #else
                     .foregroundColor(Color.onSurfacePrimary)
                     #endif

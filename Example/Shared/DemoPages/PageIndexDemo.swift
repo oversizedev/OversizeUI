@@ -9,12 +9,12 @@ import SwiftUI
 struct PageIndexDemo: View {
     @State private var index = 0
 
-    private let maxIndex = 4
+    private let pageCount = 4
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("PageIndex") {
             DemoSectionView("Page index") {
-                PageIndexView(index, maxIndex: maxIndex)
+                PageIndexView(index, maxIndex: pageCount)
 
                 HStack(spacing: .small) {
                     Button("Previous") {
@@ -24,7 +24,7 @@ struct PageIndexDemo: View {
                     .accessibilityIdentifier("previousPageButton")
 
                     Button("Next") {
-                        index = min(maxIndex, index + 1)
+                        index = min(pageCount - 1, index + 1)
                     }
                     .buttonStyle(.tertiary)
                     .accessibilityIdentifier("nextPageButton")

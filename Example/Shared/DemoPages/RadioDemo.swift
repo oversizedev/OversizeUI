@@ -12,8 +12,8 @@ struct RadioDemo: View {
     @State private var selection = "One"
 
     var body: some View {
-        DemoScreen {
-            DemoSectionView("Radio") {
+        DemoScreen("Radio") {
+            DemoSectionView("Radio", style: .rows) {
                 Radio("Selected", isOn: true)
 
                 Radio("Not selected", isOn: false)
@@ -21,7 +21,7 @@ struct RadioDemo: View {
                 Radio("Leading", isOn: true, alignment: .leading)
             }
 
-            DemoSectionView("RadioPicker") {
+            DemoSectionView("RadioPicker", style: .rows) {
                 RadioPicker(items, selection: $selection) { item in
                     Text(item)
                 }

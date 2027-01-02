@@ -9,6 +9,7 @@ import SwiftUI
 public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View, ContentUnavailable: View>: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.multiSelectStyle) private var multiSelectStyle
+    @Environment(\.selectPickerCloseButton) private var closeButtonVisibility
     @Environment(\.theme) private var theme: ThemeSettings
     public typealias Data = [Element]
 
@@ -51,20 +52,22 @@ public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View
         }
         .listLayoutStyle(layoutStyle)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(
-                    "Close",
-                    systemImage: "xmark",
-                    role: .cancel,
-                    action: {
-                        dismiss()
-                    }
-                )
-                .labelStyle(.toolbar)
-                .buttonStyle(.toolbarSecondary)
-                #if !os(tvOS) && !os(watchOS)
-                .keyboardShortcut(.cancelAction)
-                #endif
+            if closeButtonVisibility != .hidden {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(
+                        Strings.close,
+                        systemImage: "xmark",
+                        role: .cancel,
+                        action: {
+                            dismiss()
+                        }
+                    )
+                    .labelStyle(.toolbar)
+                    .buttonStyle(.toolbarSecondary)
+                    #if !os(tvOS) && !os(watchOS)
+                    .keyboardShortcut(.cancelAction)
+                    #endif
+                }
             }
 
             ToolbarItem(placement: .confirmationAction) {
@@ -78,14 +81,7 @@ public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View
     }
 
     private func defaultSelect() {
-        if !selection.isEmpty {
-            for dataIndex in 0 ..< data.count {
-                let dataItem = data[dataIndex]
-                for selectIndex in 0 ..< selection.count where dataItem == selection[selectIndex] {
-                    selectedIndexes.append(dataIndex)
-                }
-            }
-        }
+        selectedIndexes = data.indices.filter { selection.contains(data[$0]) }
     }
 
     private var layoutStyle: ListLayoutStyle {

@@ -16,6 +16,7 @@ public struct Icon: View {
         image
             .resizable()
             .renderingMode(.template)
+            .scaledToFit()
             .foregroundColor(iconColor ?? Color.onSurfacePrimary)
             .frame(width: iconSize, height: iconSize)
     }

@@ -17,13 +17,33 @@ Surface {
 }
 ```
 
-Pass an action to make the surface tappable:
+## Title
+
+The title, subtitle and trailing slot are laid out for you; do not build the header by hand.
+
+```swift
+Surface("Storage", subtitle: "12 of 50 GB") {
+    ProgressView(value: 0.24)
+} trailing: {
+    Text("24%")
+}
+```
+
+## Action
+
+Pass an action to make the whole surface tappable. Do not put other buttons inside such a surface.
 
 ```swift
 Surface {
     openAccount()
 } label: {
-    Row("Account")
+    Text("Account")
+}
+```
+
+```swift
+Surface("Account", action: openAccount) {
+    Text("Personal data and security")
 }
 ```
 
@@ -46,7 +66,8 @@ Surface {
 
 ## Borders and Background
 
-These modifiers are methods of ``Surface``, so call them before environment modifiers:
+All surface modifiers can be called in any order. These four do not reach surfaces nested in the
+content:
 
 ```swift
 Surface {
@@ -73,6 +94,8 @@ Text("Card")
 ```
 
 ## Margins
+
+The content is inset by `.medium`. A ``Row`` has its own insets, so remove the horizontal ones:
 
 ```swift
 Surface {

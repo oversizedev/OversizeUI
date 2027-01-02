@@ -8,13 +8,13 @@ import SwiftUI
 
 struct ElevationDemo: View {
     var body: some View {
-        DemoScreen {
-            DemoSectionView("Levels") {
+        DemoScreen("Elevation") {
+            DemoSectionView("Levels", style: .cards) {
                 ForEach(Elevation.allCases, id: \.self) { elevation in
                     Surface {
                         Text("z\(elevation.rawValue)")
                     }
-                    .elevation(elevation)
+                    .surfaceElevation(elevation)
                 }
             }
         }

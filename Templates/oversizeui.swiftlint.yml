@@ -1,0 +1,28 @@
+custom_rules:
+  oversizeui_padding_number:
+    name: "Number in padding"
+    regex: '\.padding\((?:\.[a-zA-Z]+,\s*|\[[^\]]*\],\s*)?[1-9][0-9.]*\)'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use a Space token: 4 .xxxSmall, 8 .xxSmall, 12 .xSmall, 16 .small, 20 .regular, 24 .medium, 32 .large"
+    severity: warning
+  oversizeui_spacing_number:
+    name: "Number in spacing"
+    regex: '\bspacing:\s*[1-9][0-9.]*'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use a Space token: 4 .xxxSmall, 8 .xxSmall, 12 .xSmall, 16 .small, 20 .regular, 24 .medium, 32 .large"
+    severity: warning
+  oversizeui_system_font_size:
+    name: "System font size"
+    regex: '\.font\(\s*\.system\(\s*size:'
+    message: "Use a typography modifier: .title(), .headline(.medium), .body(), .subheadline()"
+    severity: warning
+  oversizeui_sf_symbol:
+    name: "SF Symbol"
+    regex: '\bImage\(\s*systemName:'
+    message: "Use an asset icon: Icon(Image.Base.name)"
+    severity: warning
+  oversizeui_field_label:
+    name: "Deprecated field label"
+    regex: '\.textFieldStyle\(\s*\.placeholder\('
+    message: "Use InputField(\"Label\", text: $text)"
+    severity: warning

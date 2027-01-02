@@ -36,7 +36,7 @@ public struct KeyboardToolbar<A: View>: View {
                 Button {
                     doneAction?()
                 } label: {
-                    Text("Done")
+                    Text(Strings.done)
                 }
                 .buttonStyle(.quaternary)
                 .controlBorderShape(.capsule)
@@ -48,7 +48,26 @@ public struct KeyboardToolbar<A: View>: View {
         }
         .padding(.horizontal, .small)
         .padding(.vertical, .xxSmall)
-        .background(Color.surfacePrimary.ignoresSafeArea(.keyboard))
-        .shadowElevation(.z1)
+        .modifier(KeyboardToolbarSurface())
+    }
+}
+
+private struct KeyboardToolbarSurface: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            content
+        } else {
+            surface(content)
+        }
+        #else
+        surface(content)
+        #endif
+    }
+
+    private func surface(_ content: Content) -> some View {
+        content
+            .background(Color.surfacePrimary.ignoresSafeArea(.keyboard))
+            .shadowElevation(.z1)
     }
 }

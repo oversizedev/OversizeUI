@@ -163,35 +163,21 @@ public struct Avatar: View {
                 if let firstName, !firstName.isEmpty {
                     Text(String(firstName.dropLast(firstName.count - 1)).capitalized)
                         .bold()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                 }
 
                 if let lastName, !lastName.isEmpty {
                     Text(String(lastName.dropLast(lastName.count - 1)).capitalized)
                         .bold()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                 }
             }
         }
-        .font(avatarTextFont)
+        .font(.system(size: avatarSize * 0.4))
         .foregroundColor(onBackgroundColor)
-    }
-
-    private var avatarTextFont: Font {
-        #if os(tvOS)
-        return .largeTitle
-        #else
-        switch controlSize {
-        case .mini:
-            return .caption
-        case .small:
-            return .subheadline
-        case .regular:
-            return .title3
-        case .large, .extraLarge:
-            return .largeTitle
-        @unknown default:
-            return .title2
-        }
-        #endif
+        .frame(maxWidth: avatarSize * 0.8)
     }
 
     private var avatarTextSpace: CGFloat {

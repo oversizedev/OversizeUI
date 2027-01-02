@@ -13,6 +13,10 @@ public struct Surface<Label: View>: View {
     @Environment(\.surfaceContentMargins) var contentInsets: SwiftUI.EdgeInsets
     @Environment(\.surfaceElevation) private var elevation: Elevation
     @Environment(\.surfaceStyle) private var background: SurfaceStyle
+    @Environment(\.surfaceBackgroundColor) private var backgroundColor: Color?
+    @Environment(\.surfaceBorderColor) private var border: Color?
+    @Environment(\.surfaceBorderWidth) private var borderWidth: CGFloat?
+    @Environment(\.isSurfaceClipped) private var isSurfaceClipped: Bool
 
     private enum Constants {
         /// Colors
@@ -31,11 +35,6 @@ public struct Surface<Label: View>: View {
 
     private let label: Label
     private let action: (() -> Void)?
-    private var backgroundColor: Color?
-    private var border: Color?
-    private var borderWidth: CGFloat?
-    private let forceContentInsets: SwiftUI.EdgeInsets?
-    private var isSurfaceClipped: Bool = false
 
     @State var isHover = false
 
@@ -45,7 +44,6 @@ public struct Surface<Label: View>: View {
     ) {
         self.label = label()
         self.action = action
-        forceContentInsets = nil
     }
 
     public var body: some View {
@@ -73,10 +71,11 @@ public struct Surface<Label: View>: View {
 
     private var surface: some View {
         label
-            .padding(.top, forceContentInsets?.top ?? contentInsets.top)
-            .padding(.bottom, forceContentInsets?.bottom ?? contentInsets.bottom)
-            .padding(.leading, forceContentInsets?.leading ?? contentInsets.leading)
-            .padding(.trailing, forceContentInsets?.trailing ?? contentInsets.trailing)
+            .environment(\.surfaceBackgroundColor, nil)
+            .environment(\.surfaceBorderColor, nil)
+            .environment(\.surfaceBorderWidth, nil)
+            .environment(\.isSurfaceClipped, false)
+            .padding(contentInsets)
             .background {
                 #if os(macOS)
                 ZStack {
@@ -162,30 +161,6 @@ public struct Surface<Label: View>: View {
             }
         }
     }
-
-    public func surfaceBorderColor(_ border: Color? = Color.border) -> Surface {
-        var control = self
-        control.border = border
-        return control
-    }
-
-    public func surfaceBorderWidth(_ width: CGFloat) -> Surface {
-        var control = self
-        control.borderWidth = width
-        return control
-    }
-
-    public func surfaceBackgroundColor(_ color: Color?) -> Surface {
-        var control = self
-        control.backgroundColor = color
-        return control
-    }
-
-    public func surfaceClip(_ surfaceClipped: Bool = true) -> Surface {
-        var control = self
-        control.isSurfaceClipped = surfaceClipped
-        return control
-    }
 }
 
 public struct SurfaceButtonStyle: ButtonStyle {
@@ -218,45 +193,49 @@ public extension View {
     }
 }
 
-public extension Surface where Label == VStack<TupleView<(Row<Image, EmptyView>, Row<Image, EmptyView>)>> {
-    init(
+// MARK: - Title
+
+public extension Surface {
+    init<Content: View, Trailing: View>(
+        _ title: String,
+        subtitle: String? = nil,
         action: (() -> Void)? = nil,
-        @ViewBuilder label: () -> Label
-    ) {
-        self.label = label()
-        self.action = action
-        forceContentInsets = .init(horizontal: .zero, vertical: .small)
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder trailing: () -> Trailing
+    ) where Label == SurfaceContent<Content, Trailing> {
+        self.init(action: action) {
+            SurfaceContent(title, subtitle: subtitle, content: content, trailing: trailing)
+        }
     }
 }
 
-public extension Surface where Label == Row<EmptyView, EmptyView> {
-    init(
+public extension Surface {
+    init<Content: View>(
+        _ title: String,
+        subtitle: String? = nil,
         action: (() -> Void)? = nil,
-        @ViewBuilder label: () -> Label
-    ) {
-        self.label = label()
-        self.action = action
-        forceContentInsets = .init(horizontal: .zero, vertical: .small)
+        @ViewBuilder content: () -> Content
+    ) where Label == SurfaceContent<Content, EmptyView> {
+        self.init(action: action) {
+            SurfaceContent(title, subtitle: subtitle, content: content, trailing: { EmptyView() })
+        }
     }
 }
 
-public extension Surface where Label == Row<Image, EmptyView> {
-    init(
-        action: (() -> Void)? = nil,
-        @ViewBuilder label: () -> Label
-    ) {
-        self.label = label()
-        self.action = action
-        forceContentInsets = .init(horizontal: .zero, vertical: .small)
-    }
-}
+// MARK: - Previews
 
 #Preview {
     VStack {
         Surface {
             Row("Title") {}
         }
-        .surfaceStyle(.primary)
+        .surfaceContentRowMargins()
+
+        Surface("Storage", subtitle: "12 of 50 GB") {
+            Text("Content")
+        } trailing: {
+            Image.Base.calendar.icon()
+        }
 
         Surface {
             Text("Text")
@@ -280,14 +259,14 @@ public extension Surface where Label == Row<Image, EmptyView> {
             Spacer()
         }}
         .surfaceStyle(.primary)
-        .elevation(.z2)
-        .controlRadius(.zero)
+        .surfaceElevation(.z2)
+        .surfaceRadius(.zero)
 
         Surface { HStack {
             Text("Text")
             Spacer()
         }}
-        .elevation(.z1)
+        .surfaceElevation(.z1)
         .surfaceContentMargins(.large)
     }
     .padding()

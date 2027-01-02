@@ -72,21 +72,22 @@ import OversizeUI
 
 struct RootView: View {
     @State private var name = ""
-    @State private var helper = "We use this to greet you"
-    @State private var helperStyle: FieldHelperStyle = .helperText
+    @State private var isInvalid = false
 
     var body: some View {
         VStack(spacing: .medium) {
-            TextField("Enter your name", text: $name)
-                .textFieldStyle(.default)
-                .fieldHelper($helper, style: $helperStyle)
+            InputField(
+                "Enter your name",
+                text: $name,
+                message: isInvalid ? .error("Name is required") : .helper("We use this to greet you")
+            )
 
             Button("Get Started") {
                 guard name.isEmpty == false else {
-                    helper = "Name is required"
-                    helperStyle = .errorText
+                    isInvalid = true
                     return
                 }
+                isInvalid = false
                 print("Welcome, \(name)!")
             }
             .buttonStyle(.primary)
@@ -104,7 +105,7 @@ Apply a theme once, at the root of your app:
 ```swift
 @main
 struct MyApp: App {
-    @StateObject private var theme = ThemeSettings()
+    private let theme = ThemeSettings()
 
     var body: some Scene {
         WindowGroup {
@@ -287,20 +288,22 @@ GridSelect(options, selection: $selected) { item, isSelected in
 .gridSelectStyle(SelectionOnlyGridSelectStyle())
 ```
 
-### TextField
+### InputField
 
-`fieldHelper` takes bindings, so the helper text and its style can change with validation. `FieldHelperStyle` is `.none`, `.helperText`, `.errorText` or `.sussesText` (spelled this way in the API).
+One component for the label, prompt, message, secure entry and slots. `message` is `.helper`, `.error`, `.success` or `nil`.
 
 ```swift
 @State private var email = ""
-@State private var helper = "Enter a valid email"
-@State private var helperStyle: FieldHelperStyle = .helperText
 
-TextField("Email", text: $email)
-    .textFieldStyle(.default)
-    .fieldLabelPosition(.overInput)
-    .fieldHelper($helper, style: $helperStyle)
+InputField(
+    "Email",
+    text: $email,
+    message: email.isEmpty ? .helper("We will not share it") : nil
+)
+.fieldLabelPosition(.overInput)
 ```
+
+`DateField`, `Select`, `MultiSelect`, `URLField`, `PhoneField`, `PriceField` and `SegmentedControl` take the same `message:`.
 
 ### Row
 
@@ -338,13 +341,14 @@ ListRow("Calendar", subtitle: "Sync your events", leading: {
 @State private var selectedView = "List"
 let options = ["List", "Grid", "Card"]
 
-SegmentedPickerSelector(options, selection: $selectedView) { option, _ in
+SegmentedControl(options, selection: $selectedView) { option in
     Text(option)
 }
-.segmentedControlStyle(IslandSegmentedControlStyle())
+.segmentedControlStyle(.island)
+.segmentedControlSelection(.accent)
 ```
 
-Other styles: `SelectionOnlySegmentedControlStyle()`, `ScrollSegmentedControlStyle()`, `.onlySelection(selected:)`, `.islandScroll(selected:)`.
+Styles: `.filled`, `.plain`, `.island`. Selection: `.raised`, `.gray`, `.accent`. Layout (`segmentedControlLayout`): `.fill`, `.leading`, `.scroll`.
 
 ### Select
 
@@ -377,6 +381,12 @@ Text("Elevated")
     .surfaceElevation(.z4)
 ```
 
+## Choosing a Component
+
+[Choosing Components](Sources/OversizeUI/Documentation.docc/Articles/ChoosingComponents.md) lists one correct example for each common task and the mistake to avoid. Start there when you build a screen, by hand or with an AI agent.
+
+To check an app for literal spacing, font sizes and SF Symbols, copy the rules from [`Templates/oversizeui.swiftlint.yml`](Templates/oversizeui.swiftlint.yml) into its `.swiftlint.yml`.
+
 ## Component Catalogue
 
 | Area | Components |
@@ -384,14 +394,16 @@ Text("Elevated")
 | Layouts | `Layout`, `ListLayout`, `CoverLayout`, `ListCoverLayout`, `CalendarLayout` (iOS), `ListSection`, `ListSectionHeader`, `ListSectionFooter` |
 | Buttons | `.primary`, `.secondary`, `.tertiary`, `.quaternary`, `.row`, `.field`, `.scale`, `DottedButtonStyle`, `IconButtonStyle` |
 | Rows | `Row`, `ListRow`, `ListButton`, `RowButton`, `RowTitle` |
-| Selection | `GridSelect`, `MultiSelect`, `Select`, `SegmentedPickerSelector`, `ColorSelector` (not watchOS/tvOS), `RadioPicker`, `SelectPicker`, `MultiSelectPicker` |
+| Selection | `GridSelect`, `MultiSelect`, `Select`, `SegmentedControl`, `ColorSelector` (not watchOS/tvOS), `RadioPicker`, `SelectPicker`, `MultiSelectPicker` |
 | Toggles | `Checkbox`, `Radio`, `Switch` |
-| Fields | `TextField` styles, `TextFieldExtended`, `FieldEditor`, `DateField` (iOS), `PhoneField` (iOS), `PriceField`, `URLField`, `RatingPickerView`, `KeyboardToolbar` |
+| Fields | `InputField`, `TextField` style, `FieldEditor`, `DateField` (iOS), `PhoneField` (iOS), `PriceField`, `URLField`, `RatingPickerView`, `KeyboardToolbar` |
 | Feedback | `NoticeView`, `HUD`, `Snackbar`, `LoaderOverlayView`, `ContentView` |
 | Status | `EmptyStateView`, `ErrorView`, `SuccessView` |
 | Containers | `Surface`, `MaterialSurface` (iOS), `Background`, `Separator`, `TextBox` |
 | Media | `Icon`, `CachedAsyncImage`, `Avatar`, `Badge`, `PremiumLabel`, `PageIndexView` |
 | Scrolling | `ScrollViewWithOffsetTracking`, `ScrollViewHeader` |
+
+Pickers pushed onto a `NavigationStack` hide their close button with `.selectPickerCloseButton(.hidden)`.
 | Stacks | `LeadingVStack`, `CenterVStack`, `TrailingVStack` and their lazy variants |
 | Shapes | `AnyShape`, `RoundedRectangleCorner`, `ScrollArrow` |
 
@@ -414,6 +426,18 @@ OversizeUI 4.0 removes the old page and navigation stack in favour of native Swi
 | `.shadow(elevation:)` | `.shadowElevation(_:)` |
 | `ScreenSize`, `.screenSize(_:)`, `@Environment(\.screenSize)`, `SizePreferenceKey` | `.readSize(onChange:)` / `.readScrollViewSize(onChange:)` for container sizes, `@Environment(\.safeAreaInsets)` for insets |
 | `SectionViewTitleButton`, `SectionViewTitleButtonPosition` | `RowTitleButton`, `RowTitleButtonPosition` |
+| `TextFieldExtended` | `InputField` |
+| `SegmentedControlStyle` protocol, `IslandSegmentedControlStyle()` and other style types | `.segmentedControlStyle(.island)`, `.segmentedControlSelection(_:)`, `.segmentedControlLayout(_:)` |
+| Implicit row margins of `Surface { Row(…) }` | `.surfaceContentRowMargins()` |
+| `ThemeSettings` as an `ObservableObject` class | `ThemeSettings` value; keep it in a `let`, not in `@StateObject` |
+
+| Deprecated in 4.0, removed in 5.0 | Replacement |
+|---|---|
+| `SegmentedPickerSelector` | `SegmentedControl` |
+| `.textFieldStyle(.placeholder(_:text:))` | `InputField` |
+| `.fieldHelper(_:style:)`, `.validationHelper(_:)` | `message:` of the field |
+| `URLField(_:url:)`, `PhoneField($phone)` | `URLField(_:url:prompt:)`, `PhoneField(_:phone:)` |
+| `.primary(infinityWidth: true)` | `.primary` and `.buttonWidth(.fill)` |
 
 ## Example App
 

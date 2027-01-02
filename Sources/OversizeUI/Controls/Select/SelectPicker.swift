@@ -10,6 +10,7 @@ public struct SelectPicker<Element: Hashable, Content: View, Actions: View, Cont
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme: ThemeSettings
     @Environment(\.selectStyle) private var selectStyle
+    @Environment(\.selectPickerCloseButton) private var closeButtonVisibility
     public typealias Data = [Element]
 
     @Binding private var selection: Data.Element
@@ -51,20 +52,22 @@ public struct SelectPicker<Element: Hashable, Content: View, Actions: View, Cont
         }
         .listLayoutStyle(layoutStyle)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(
-                    "Close",
-                    systemImage: "xmark",
-                    role: .cancel,
-                    action: {
-                        dismiss()
-                    }
-                )
-                .labelStyle(.toolbar)
-                .buttonStyle(.toolbarSecondary)
-                #if !os(tvOS) && !os(watchOS)
-                .keyboardShortcut(.cancelAction)
-                #endif
+            if closeButtonVisibility != .hidden {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(
+                        Strings.close,
+                        systemImage: "xmark",
+                        role: .cancel,
+                        action: {
+                            dismiss()
+                        }
+                    )
+                    .labelStyle(.toolbar)
+                    .buttonStyle(.toolbarSecondary)
+                    #if !os(tvOS) && !os(watchOS)
+                    .keyboardShortcut(.cancelAction)
+                    #endif
+                }
             }
 
             ToolbarItem(placement: .confirmationAction) {

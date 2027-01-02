@@ -24,6 +24,7 @@ public struct ErrorView: View {
         macOSContentView
         #else
         contenView
+            .scrollsWhenClipped()
         #endif
     }
 

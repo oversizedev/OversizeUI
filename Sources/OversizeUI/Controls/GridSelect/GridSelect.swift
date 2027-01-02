@@ -11,8 +11,7 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
 
     public typealias Data = [Element]
 
-    @State private var frames: [CGRect]
-    @State private var selectedIndex: Data.Index?
+    @State private var tappedIndex: Data.Index?
     @Binding private var selection: Data.Element
 
     private let radius: Space
@@ -38,10 +37,6 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
         self.spacing = spacing
         self.action = action
         _selection = selection
-        _frames = State(wrappedValue: Array(
-            repeating: .zero,
-            count: data.count
-        ))
     }
 
     public var body: some View {
@@ -53,96 +48,111 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
             )
     }
 
+    private var selectedIndex: Data.Index? {
+        if let tappedIndex, data.indices.contains(tappedIndex), data[tappedIndex] == selection {
+            return tappedIndex
+        }
+        return data.lastIndex(of: selection)
+    }
+
     private var gridSelect: some View {
-        LazyVGrid(
+        let selectedIndex = selectedIndex
+
+        return LazyVGrid(
             columns: [GridItem(spacing: spacing.rawValue), GridItem(spacing: spacing.rawValue)],
             spacing: spacing.rawValue
         ) {
             ForEach(data.indices, id: \.self) { index in
-                Button(action: {
-                    selectedIndex = index
+                let isSelected = selectedIndex == index
+
+                Button {
+                    tappedIndex = index
                     selection = data[index]
                     action?()
-                }, label: {
-                    HStack(spacing: .zero) {
-                        content(data[index], selectedIndex == index)
-                            // .animation(.easeInOut(duration: 0.3))
-                            .overlay(selectedIndex == index
-                                ? itemBackground
-                                .frame(
-                                    width: frames[selectedIndex ?? 0].width,
-                                    height: frames[selectedIndex ?? 0].height
-                                )
-                                : nil)
-                    }
-                    .background(getUnselection(unselectionStyle: style.unseletionStyle))
-
-                })
-                .background(GeometryReader { proxy in
-                    Color.clear.onAppear { frames[index] = proxy.frame(in: .global) }
-                })
-                .buttonStyle(PlainButtonStyle())
-            }
-        }.onAppear {
-            let selctedValue = selection
-            var index = 0
-            for dataValue in data {
-                if selctedValue == dataValue {
-                    selectedIndex = index
+                } label: {
+                    content(data[index], isSelected)
+                        .padding(selectionIconEdges, selectionIconSpace)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background {
+                            if isSelected {
+                                selectionSurface
+                            }
+                        }
+                        .overlay {
+                            if isSelected {
+                                selectionOverlay
+                            }
+                        }
+                        .background(getUnselection(unselectionStyle: style.unselectionStyle))
+                        .contentShape(Rectangle())
                 }
-                index += 1
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
         .animation(.easeInOut(duration: 0.3), value: selection)
     }
 
-    private var itemBackground: some View {
+    private var selectionIconEdges: SwiftUI.Edge.Set {
+        switch style.icon {
+        case .none:
+            []
+        case let .checkbox(alignment), let .radio(alignment):
+            switch alignment.vertical {
+            case .top:
+                .top
+            case .bottom:
+                .bottom
+            default:
+                .horizontal
+            }
+        }
+    }
+
+    private var selectionIconSpace: CGFloat {
+        Space.large.rawValue + Space.small.rawValue
+    }
+
+    private var selectionOverlay: some View {
         ZStack {
-            getSelection(selectionStyle: style.seletionStyle)
+            selectionBorder
             getSelectionIcon(icon: style.icon)
             selectionView()
         }
     }
 
     @ViewBuilder
-    private func getSelection(selectionStyle: GridSelectSeletionStyle) -> some View {
-        switch selectionStyle {
-        case .shadowSurface:
-            RoundedRectangle(
-                cornerRadius: radius.rawValue,
-                style: .continuous
-            )
-            .fill(Color.surfacePrimary)
-            .overlay(
-                RoundedRectangle(
-                    cornerRadius: radius.rawValue,
-                    style: .continuous
-                )
-                .stroke(
-                    theme.borderControls
-                        ? Color.border
-                        : Color.surfaceSecondary,
-                    lineWidth: CGFloat(theme.borderSize)
-                )
-            )
-            .shadowElevation(.z2)
-        case .graySurface:
-            RoundedRectangle(
-                cornerRadius: radius.rawValue,
-                style: .continuous
-            )
-            .strokeBorder(Color.onSurfaceSecondary, lineWidth: 2)
-        case .accentSurface:
-            RoundedRectangle(
-                cornerRadius: radius.rawValue,
-                style: .continuous
-            )
-            .strokeBorder(Color.blue, lineWidth: 2)
+    private var selectionSurface: some View {
+        if style.selectionStyle == .shadowSurface {
+            RoundedRectangle(cornerRadius: radius.rawValue, style: .continuous)
+                .fill(Color.surfacePrimary)
+                .overlay {
+                    RoundedRectangle(cornerRadius: radius.rawValue, style: .continuous)
+                        .stroke(
+                            theme.borderControls ? Color.border : Color.surfaceSecondary,
+                            lineWidth: CGFloat(theme.borderSize)
+                        )
+                }
+                .shadowElevation(.z2)
         }
     }
 
     @ViewBuilder
-    private func getUnselection(unselectionStyle: GridSelectUnseletionStyle) -> some View {
+    private var selectionBorder: some View {
+        switch style.selectionStyle {
+        case .shadowSurface:
+            EmptyView()
+        case .graySurface:
+            RoundedRectangle(cornerRadius: radius.rawValue, style: .continuous)
+                .strokeBorder(Color.onSurfaceSecondary, lineWidth: 2)
+        case .accentSurface:
+            RoundedRectangle(cornerRadius: radius.rawValue, style: .continuous)
+                .strokeBorder(Color.blue, lineWidth: 2)
+        }
+    }
+
+    @ViewBuilder
+    private func getUnselection(unselectionStyle: GridSelectUnselectionStyle) -> some View {
         switch unselectionStyle {
         case .clean:
             EmptyView()
@@ -168,7 +178,7 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
     }
 
     @ViewBuilder
-    private func getSelectionIcon(icon: GridSelectSeletionIconStyle) -> some View {
+    private func getSelectionIcon(icon: GridSelectSelectionIconStyle) -> some View {
         switch icon {
         case .none:
             EmptyView()
@@ -193,6 +203,7 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
                         .foregroundColor(Color.accent)
                         .shadowElevation(.z2)
                     Circle()
+                        .foregroundColor(Color.onPrimary)
                         .frame(width: .small, height: .small)
                 }.frame(width: .large, height: .large)
                     .padding(.small)
@@ -218,10 +229,6 @@ public extension GridSelect where Selection == EmptyView {
         self.action = action
 
         _selection = selection
-        _frames = State(wrappedValue: Array(
-            repeating: .zero,
-            count: data.count
-        ))
     }
 }
 

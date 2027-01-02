@@ -9,67 +9,65 @@ import SwiftUI
 struct SegmentedControlDemo: View {
     private let items = ["One", "Two", "Three", "Four long"]
 
+    private let longItems = ["Every single day", "Once in two weeks", "At the end of the month"]
+
     @State private var selection = "One"
+    @State private var longSelection = "Every single day"
+    @State private var priority: Int?
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("SegmentedControl") {
             DemoSectionView("Default") {
-                SegmentedPickerSelector(items, selection: $selection) { item, _ in
+                SegmentedControl(items, selection: $selection) { item in
                     Text(item)
                 }
                 .accessibilityIdentifier("defaultSegmentedControl")
+
+                Button("Select three") {
+                    selection = "Three"
+                }
+                .buttonStyle(.tertiary)
+                .accessibilityIdentifier("selectThreeButton")
             }
 
-            DemoSectionView("Selection only") {
-                SegmentedPickerSelector(items, selection: $selection) { item, _ in
+            DemoSectionView("Label and message") {
+                SegmentedControl(
+                    "Priority",
+                    selection: $priority,
+                    message: priority == nil ? .error("Choose a priority") : .helper("You can change it later")
+                ) {
+                    Text("Low").tag(0)
+                    Text("High").tag(1)
+                }
+            }
+
+            DemoSectionView("Plain") {
+                SegmentedControl(items, selection: $selection) { item in
                     Text(item)
                 }
-                .segmentedControlStyle(SelectionOnlySegmentedControlStyle())
+                .segmentedControlStyle(.plain)
+                .segmentedControlSelection(.gray)
 
-                HStack {
-                    SegmentedPickerSelector(items, selection: $selection) { item, _ in
-                        Text(item)
-                    }
-                    .segmentedControlStyle(.onlySelection(selected: .accentSurface))
-
-                    Spacer()
+                SegmentedControl(items, selection: $selection) { item in
+                    Text(item)
                 }
-            }
-
-            DemoSectionView("Scroll") {
-                HStack {
-                    SegmentedPickerSelector(items, selection: $selection) { item, _ in
-                        Text(item)
-                    }
-                    .segmentedControlStyle(ScrollSegmentedControlStyle())
-
-                    Spacer()
-                }
-
-                HStack {
-                    SegmentedPickerSelector(items, selection: $selection) { item, _ in
-                        Text(item)
-                    }
-                    .segmentedControlStyle(.islandScroll(selected: .accentSurface))
-
-                    Spacer()
-                }
+                .segmentedControlStyle(.plain)
+                .segmentedControlSelection(.accent)
+                .segmentedControlLayout(.leading)
             }
 
             DemoSectionView("Island") {
-                HStack {
-                    SegmentedPickerSelector(items, selection: $selection) { item, _ in
-                        Text(item)
-                    }
-                    .segmentedControlStyle(IslandSegmentedControlStyle())
-
-                    Spacer()
+                SegmentedControl(items, selection: $selection) { item in
+                    Text(item)
                 }
+                .segmentedControlStyle(.island)
+                .segmentedControlSelection(.accent)
+                .segmentedControlLayout(.scroll)
             }
 
             DemoSectionView("Icon and subtitle") {
-                SegmentedPickerSelector(items, selection: $selection) { item, _ in
-                    VStack(spacing: Space.xxxSmall.rawValue) {
+                SegmentedControl(items, selection: $selection) { item in
+                    VStack(spacing: .xxxSmall) {
                         Icon(Image.Base.category)
                             .padding(.xxSmall)
 
@@ -80,24 +78,39 @@ struct SegmentedControlDemo: View {
                             .onSurfaceSecondary()
                     }
                 }
-                .segmentedControlStyle(SelectionOnlySegmentedControlStyle())
+                .segmentedControlStyle(.plain)
+            }
+
+            DemoSectionView("Combinations") {
+                ForEach(SegmentedControlStyle.allCases, id: \.self) { style in
+                    ForEach(SegmentedControlSelectionStyle.allCases, id: \.self) { selectionStyle in
+                        SegmentedControl(["One", "Two", "Three"], selection: $selection) { item in
+                            Text(item)
+                        }
+                        .segmentedControlStyle(style)
+                        .segmentedControlSelection(selectionStyle)
+                    }
+                }
+            }
+
+            DemoSectionView("Long titles") {
+                SegmentedControl(longItems, selection: $longSelection) { item in
+                    Text(item)
+                }
+
+                SegmentedControl(longItems, selection: $longSelection) { item in
+                    Text(item)
+                }
+                .segmentedControlStyle(.plain)
+                .segmentedControlSelection(.accent)
+                .segmentedControlLayout(.scroll)
             }
 
             DemoSectionView("Radius") {
-                SegmentedPickerSelector(items, selection: $selection) { item, _ in
-                    Text(item)
-                }
-                .controlRadius(.small)
-
-                SegmentedPickerSelector(items, selection: $selection) { item, _ in
+                SegmentedControl(items, selection: $selection) { item in
                     Text(item)
                 }
                 .controlRadius(.large)
-
-                SegmentedPickerSelector(items, selection: $selection) { item, _ in
-                    Text(item)
-                }
-                .controlRadius(.xLarge)
             }
         }
     }

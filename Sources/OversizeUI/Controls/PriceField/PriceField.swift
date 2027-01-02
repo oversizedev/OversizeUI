@@ -11,61 +11,133 @@ import UIKit
 
 @available(macOS 14, iOS 16, tvOS 16, watchOS 9, *)
 public struct PriceField: View {
+    @Environment(\.fieldLabelPosition) private var labelPosition: FieldLabelPosition
+    @Environment(\.platform) private var platform: Platform
     @Binding private var amount: Decimal?
+    private let label: String?
+    private let message: FieldMessage?
     private let currency: Locale.Currency
     private let hidesZero: Bool
+    private let symbolSpacing: CGFloat = 8
     private let input = Input(decimalSeparator: Locale.current.decimalSeparator ?? ".")
 
     @State private var value: String = ""
+    @State private var symbolWidth: CGFloat = .zero
+    @FocusState private var isFocused: Bool
 
-    public init(amount: Binding<Decimal>, currency: Locale.Currency) {
+    public init(
+        _ label: String? = nil,
+        amount: Binding<Decimal>,
+        currency: Locale.Currency,
+        message: FieldMessage? = nil
+    ) {
         self.init(
+            label: label,
             amount: Binding<Decimal?>(
                 get: { amount.wrappedValue == 0 ? nil : amount.wrappedValue },
                 set: { amount.wrappedValue = $0 ?? 0 }
             ),
             currency: currency,
+            message: message,
             hidesZero: true
         )
     }
 
-    public init(amount: Binding<Decimal?>, currency: Locale.Currency) {
-        self.init(amount: amount, currency: currency, hidesZero: false)
+    public init(
+        _ label: String? = nil,
+        amount: Binding<Decimal?>,
+        currency: Locale.Currency,
+        message: FieldMessage? = nil
+    ) {
+        self.init(label: label, amount: amount, currency: currency, message: message, hidesZero: false)
     }
 
-    private init(amount: Binding<Decimal?>, currency: Locale.Currency, hidesZero: Bool) {
+    private init(
+        label: String?,
+        amount: Binding<Decimal?>,
+        currency: Locale.Currency,
+        message: FieldMessage?,
+        hidesZero: Bool
+    ) {
+        self.label = label
+        self.message = message
         _amount = amount
         self.currency = currency
         self.hidesZero = hidesZero
 
-        let allLocalCurrencies = Locale.availableIdentifiers.compactMap { Locale(identifier: $0) }
-        dispalySymbol = allLocalCurrencies.first { $0.currency == currency }?.currencySymbol ?? currency.identifier
+        displaySymbol = Self.symbol(for: currency, locale: .current)
     }
 
     public var body: some View {
-        ZStack {
-            TextField("0", text: $value)
-                .textFieldStyle(.default)
-            #if os(iOS)
-                .keyboardType(.decimalPad)
-            #endif
+        FieldContainer(labelPosition == .adjacent ? label : nil, message: message) {
+            ZStack {
+                TextField(placeholder, text: $value)
+                    .textFieldStyle(LabeledTextFieldStyle(
+                        placeholder: floatingLabel ?? "",
+                        text: .constant("0"),
+                        trailingInset: symbolWidth + symbolSpacing
+                    ))
+                    .fieldLabelPosition(floatingLabel == nil ? .default : .overInput)
+                    .focused($isFocused)
+                    .accessibilityLabel(label ?? placeholder)
+                    #if os(iOS)
+                    .keyboardType(.decimalPad)
+                    #endif
 
-            HStack(spacing: 8) {
-                Text(value.isEmpty ? "0" : value)
-                    .lineLimit(1)
-                    .headline(.medium)
-                    .opacity(0)
-                    .padding(.leading, .xSmall)
+                HStack(spacing: symbolSpacing) {
+                    Text(value.isEmpty ? placeholder : value)
+                        .lineLimit(1)
+                        .headline(.medium)
+                        .opacity(0)
+                        .padding(.leading, .xSmall)
 
-                Text(dispalySymbol)
+                    Text(displaySymbol)
+                        .foregroundStyle(value.isEmpty ? Color.onSurfaceTertiary : Color.onSurfacePrimary)
+                        .fixedSize()
+                        .onGeometryChange(for: CGFloat.self) { geometry in
+                            geometry.size.width
+                        } action: { width in
+                            symbolWidth = width
+                        }
 
-                Spacer()
+                    Spacer()
+                }
+                .offset(y: symbolOffset)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
-            .allowsHitTesting(false)
+            .contentShape(.rect)
+            .onTapGesture {
+                isFocused = true
+            }
         }
         .onAppear(perform: showAmount)
-        .onChange(of: value) { apply(text: $0) }
-        .onChange(of: amount) { _ in showAmount() }
+        .onChange(of: value) { _, newValue in
+            apply(text: newValue)
+        }
+        .onChange(of: amount) {
+            showAmount()
+        }
+    }
+
+    static func symbol(for currency: Locale.Currency, locale: Locale) -> String {
+        if currency == locale.currency, let symbol = locale.currencySymbol {
+            return symbol
+        }
+        return (locale as NSLocale).displayName(forKey: .currencySymbol, value: currency.identifier) ?? currency.identifier
+    }
+
+    private var placeholder: String {
+        labelPosition == .default ? label ?? "0" : "0"
+    }
+
+    private var floatingLabel: String? {
+        labelPosition == .overInput ? label : nil
+    }
+
+    private var symbolOffset: CGFloat {
+        guard floatingLabel != nil else { return .zero }
+        return platform == .macOS ? 7 : 10
     }
 
     private func showAmount() {
@@ -86,7 +158,7 @@ public struct PriceField: View {
         }
     }
 
-    let dispalySymbol: String
+    let displaySymbol: String
 }
 
 // MARK: - Input
@@ -175,8 +247,20 @@ private struct PriceFieldPreview: View {
     @State private var amount: Decimal = 0
 
     var body: some View {
-        PriceField(amount: $amount, currency: .init("USD"))
-            .padding()
+        VStack {
+            PriceField(amount: $amount, currency: .init("USD"))
+
+            PriceField("Price", amount: $amount, currency: .init("USD"))
+
+            PriceField("Monthly subscription price including taxes", amount: $amount, currency: .init("USD"))
+
+            PriceField("Price", amount: .constant(123_456_789_012_345_678), currency: .init("USD"))
+                .frame(width: 200)
+
+            PriceField("Price", amount: $amount, currency: .init("USD"))
+                .fieldLabelPosition(.overInput)
+        }
+        .padding()
     }
 }
 

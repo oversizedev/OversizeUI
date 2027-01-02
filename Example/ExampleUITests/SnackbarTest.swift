@@ -14,4 +14,21 @@ final class SnackbarTest: BaseTest {
     func testLaunch() {
         XCTAssertTrue(app.navigationBars[controlName].waitForExistence(timeout: 5))
     }
+
+    func testShowsASnackbarPresentedFromTheStart() {
+        XCTAssertTrue(app.staticTexts["Changes saved"].firstMatch.waitToAppear())
+        XCTAssertTrue(app.buttons["Undo"].firstMatch.isHittable)
+    }
+
+    func testHidesAndShowsAgain() {
+        let snackbar: XCUIElement = app.staticTexts["Visible"].firstMatch
+        let toggle: XCUIElement = app.buttons["toggleSnackbarButton"].firstMatch
+        XCTAssertTrue(snackbar.waitToAppear())
+
+        toggle.tap()
+        XCTAssertTrue(snackbar.waitForNonExistence(timeout: 5))
+
+        toggle.tap()
+        XCTAssertTrue(snackbar.waitToAppear())
+    }
 }

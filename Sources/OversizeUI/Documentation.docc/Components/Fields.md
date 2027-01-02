@@ -18,8 +18,11 @@ VStack {
 
 ## Phone, Price and URL
 
-``PhoneField`` is iOS only, ``URLField`` is available on iOS and macOS, ``PriceField`` is not
-available on macOS.
+``PhoneField`` is iOS only, ``URLField`` is available on iOS and macOS. ``URLField`` checks the link
+when editing ends and shows its own error. A link needs a scheme and a host; an address without a
+scheme, such as `oversize.design`, gets `https://`. `mailto:`, `tel:` and `sms:` links are accepted too.
+
+``PriceField`` shows the currency symbol of the current locale.
 
 ```swift
 @State private var phone = ""
@@ -27,11 +30,14 @@ available on macOS.
 @State private var url: URL?
 
 VStack {
-    PhoneField($phone)
-    PriceField(amount: $amount, currency: .init("USD"))
-    URLField(url: $url)
+    PhoneField("Phone", phone: $phone)
+    PriceField("Price", amount: $amount, currency: .init("USD"))
+    URLField("Website", url: $url, prompt: "https://example.com")
 }
+.fieldLabelPosition(.overInput)
 ```
+
+All of them take `message:`; see ``InputField`` for messages and label positions.
 
 ## Field Editor
 
@@ -74,4 +80,5 @@ TextField("Message", text: $text)
 
 ## See Also
 
+- ``InputField``
 - <doc:TextField>

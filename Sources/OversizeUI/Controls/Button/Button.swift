@@ -56,10 +56,13 @@ public enum ButtonType: Int, CaseIterable {
 ///     .accent()
 /// ```
 ///
+/// On iOS 26, macOS 26 and later the button is always a Liquid Glass capsule:
+/// `controlBorderShape(_:)`, `bordered()` and `elevation(_:)` have no effect.
+///
 /// ## Topics
 ///
 /// ### Creating Button Styles
-/// - ``init(_:infinityWidth:)``
+/// - ``init(_:)``
 /// - ``ButtonType``
 ///
 /// ### Styling Options
@@ -97,6 +100,9 @@ public struct OversizeButtonStyle: ButtonStyle {
     @Environment(\.controlSize) var controlSize: ControlSize
     #endif
 
+    /// Environment value for the button's width. `nil` keeps the default of the control size.
+    @Environment(\.buttonWidth) private var buttonWidth: ButtonWidth?
+
     /// The semantic type of button determining its visual style.
     private let type: ButtonType
 
@@ -105,10 +111,14 @@ public struct OversizeButtonStyle: ButtonStyle {
 
     /// Creates a button style with the specified type and width behavior.
     ///
-    /// - Parameters:
-    ///   - type: The semantic button type determining visual hierarchy
-    ///   - infinityWidth: Whether the button should expand to fill available width
-    public init(_ type: ButtonType, infinityWidth: Bool? = nil) {
+    /// - Parameter type: The semantic button type determining visual hierarchy
+    public init(_ type: ButtonType) {
+        self.type = type
+        isInfinityWidth = nil
+    }
+
+    @available(*, deprecated, message: "Use init(_:) and buttonWidth(_:)")
+    public init(_ type: ButtonType, infinityWidth: Bool?) {
         self.type = type
         isInfinityWidth = infinityWidth
     }
@@ -118,7 +128,7 @@ public struct OversizeButtonStyle: ButtonStyle {
             configuration.label
                 .body(.semibold)
                 .opacity(isLoading ? 0 : 1)
-                .foregroundColor(foregroundColor(for: configuration.role).opacity(foregroundOpacity))
+                .foregroundColor(palette(for: configuration.role).foreground.opacity(foregroundOpacity))
                 .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, verticalPadding)
                 .frame(maxWidth: maxWidth)
@@ -126,24 +136,33 @@ public struct OversizeButtonStyle: ButtonStyle {
                     $0
                         .background(background(for: configuration.role))
                         .glassEffect(.clear.interactive())
+                        .overlay {
+                            if type == .secondary {
+                                Capsule()
+                                    .strokeBorder(Color.onSurfacePrimary.opacity(0.15), lineWidth: 1)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                 }, else: {
                     $0
                         .scaleEffect(configuration.isPressed ? 1.15 : 1)
                         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
                 })
-                .overlay(loadingView(for: configuration.role))
+                .overlay(loadingView(for: configuration.role, label: configuration.label))
+                .allowsHitTesting(!isLoading)
         } else {
             configuration.label
                 .body(.semibold)
                 .opacity(isLoading ? 0 : 1)
-                .foregroundColor(foregroundColor(for: configuration.role).opacity(foregroundOpacity))
+                .foregroundColor(palette(for: configuration.role).foreground.opacity(foregroundOpacity))
                 .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, verticalPadding)
                 .frame(maxWidth: maxWidth)
                 .background(background(for: configuration.role))
-                .overlay(loadingView(for: configuration.role))
+                .overlay(loadingView(for: configuration.role, label: configuration.label))
                 .scaleEffect(configuration.isPressed ? 0.95 : 1)
                 .shadowElevation(isEnabled ? elevation : .z0)
+                .allowsHitTesting(!isLoading)
         }
     }
 
@@ -151,14 +170,14 @@ public struct OversizeButtonStyle: ButtonStyle {
     private func background(for role: ButtonRole?) -> some View {
         if #available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *) {
             Capsule()
-                .fill(backgroundColor(for: role).opacity(backgroundOpacity))
+                .fill(palette(for: role).background.opacity(backgroundOpacity))
 
         } else {
             if type != .quaternary {
                 switch controlBorderShape {
                 case .capsule:
                     Capsule()
-                        .fill(backgroundColor(for: role)
+                        .fill(palette(for: role).background
                             .opacity(backgroundOpacity))
                         .overlay {
                             Capsule()
@@ -168,7 +187,7 @@ public struct OversizeButtonStyle: ButtonStyle {
 
                 case let .roundedRectangle(radius):
                     RoundedRectangle(cornerRadius: radius != .medium ? radius.rawValue : theme.radius, style: .continuous)
-                        .fill(backgroundColor(for: role)
+                        .fill(palette(for: role).background
                             .opacity(backgroundOpacity))
                         .overlay {
                             RoundedRectangle(cornerRadius: radius != .medium ? radius.rawValue : theme.radius, style: .continuous)
@@ -180,115 +199,59 @@ public struct OversizeButtonStyle: ButtonStyle {
         }
     }
 
-    /// Parameters
-    private func backgroundColor(for role: ButtonRole?) -> Color {
-        switch type {
-        case .primary:
-            switch role {
-            case .some(.destructive): Color.error
-            case .some(.cancel): Color.accent
-            default:
-                if isAccent {
-                    Color.accent
-                } else {
-                    Color.primary
-                }
-            }
-        case .secondary:
-            Color.surfacePrimary
-        case .tertiary:
-            Color.surfaceSecondary
-        case .quaternary:
-            Color.clear
-        }
-    }
-
-    private func foregroundColor(for role: ButtonRole?) -> Color {
-        switch type {
-        case .primary:
-            switch role {
-            case .some(.destructive), .some(.cancel): Color.onPrimary
-            default:
-                if isAccent {
-                    Color.onPrimary
-                } else {
-                    Color.backgroundPrimary
-                }
-            }
-        case .secondary, .quaternary:
-            switch role {
-            case .some(.destructive): Color.error
-            case .some(.cancel): Color.accent
-            default:
-                if isAccent {
-                    Color.accent
-                } else {
-                    Color.onSurfacePrimary
-                }
-            }
-        case .tertiary:
-            switch role {
-            case .some(.destructive): Color.error
-            case .some(.cancel): Color.onSurfacePrimary
-            default:
-                if isAccent {
-                    Color.accent
-                } else {
-                    Color.onSurfacePrimary
-                }
-            }
-        }
+    private func palette(for role: ButtonRole?) -> ButtonPalette {
+        ButtonPalette(type: type, role: role, isAccent: isAccent)
     }
 
     @ViewBuilder
-    private func loadingView(for role: ButtonRole?) -> some View {
+    private func loadingView(for role: ButtonRole?, label: some View) -> some View {
         if isLoading {
-            ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: foregroundColor(for: role)))
+            ButtonLoadingIndicator(tint: palette(for: role).foreground)
+                .accessibilityLabel { _ in label }
         }
     }
 
     private var horizontalPadding: CGFloat {
         #if os(tvOS)
-        return .medium
+        .medium
         #else
         switch controlSize {
         case .mini:
             switch controlBorderShape {
             case .capsule:
-                return .xSmall
+                .xSmall
             case .roundedRectangle:
-                return .xxSmall
+                .xxSmall
             }
         case .small:
-            return .small
+            .small
         case .regular:
-            return .small
+            .small
         case .large, .extraLarge:
-            return .medium
+            .medium
         @unknown default:
-            return .zero
+            .zero
         }
         #endif
     }
 
     private var verticalPadding: CGFloat {
         #if os(tvOS)
-        return .medium
+        .medium
         #else
         switch controlSize {
         case .mini:
-            return .xxxSmall
+            .xxxSmall
         case .small:
-            return .xxSmall
+            .xxSmall
         case .regular:
-            return .xSmall
+            .xSmall
         case .large:
-            return .small
+            .small
         case .extraLarge:
-            return .medium
+            .medium
         @unknown default:
-            return .zero
+            .zero
         }
         #endif
     }
@@ -302,15 +265,19 @@ public struct OversizeButtonStyle: ButtonStyle {
     }
 
     private var maxWidth: CGFloat? {
+        width == .fill ? .infinity : nil
+    }
+
+    private var width: ButtonWidth {
         #if os(tvOS)
-        return nil
+        buttonWidth ?? .fit
         #else
-        if isInfinityWidth == nil, controlSize == .regular {
-            return .infinity
-        } else if let infinity = isInfinityWidth, infinity == true {
-            return .infinity
+        if let isInfinityWidth {
+            isInfinityWidth ? .fill : .fit
+        } else if let buttonWidth {
+            buttonWidth
         } else {
-            return nil
+            controlSize == .regular ? .fill : .fit
         }
         #endif
     }
@@ -333,18 +300,22 @@ public extension ButtonStyle where Self == OversizeButtonStyle {
         OversizeButtonStyle(.quaternary)
     }
 
+    @available(*, deprecated, message: "Use buttonWidth(_:)")
     static func primary(infinityWidth: Bool?) -> OversizeButtonStyle {
         OversizeButtonStyle(.primary, infinityWidth: infinityWidth)
     }
 
+    @available(*, deprecated, message: "Use buttonWidth(_:)")
     static func secondary(infinityWidth: Bool?) -> OversizeButtonStyle {
         OversizeButtonStyle(.secondary, infinityWidth: infinityWidth)
     }
 
+    @available(*, deprecated, message: "Use buttonWidth(_:)")
     static func tertiary(infinityWidth: Bool?) -> OversizeButtonStyle {
         OversizeButtonStyle(.tertiary, infinityWidth: infinityWidth)
     }
 
+    @available(*, deprecated, message: "Use buttonWidth(_:)")
     static func quaternary(infinityWidth: Bool?) -> OversizeButtonStyle {
         OversizeButtonStyle(.quaternary, infinityWidth: infinityWidth)
     }

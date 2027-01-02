@@ -12,13 +12,17 @@ extension XCUIElement {
         typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: currentText.count))
     }
 
-    /// Scrolls the first scroll view of `app` until the element is hittable, then taps it.
-    func scrollIntoViewAndTap(in app: XCUIApplication, maxSwipes: Int = 10) {
+    func scrollIntoView(in app: XCUIApplication, maxSwipes: Int = 12) {
         var swipes = 0
         while !isHittable, swipes < maxSwipes {
             app.scrollViews.firstMatch.swipeUp()
             swipes += 1
         }
+    }
+
+    /// Scrolls the first scroll view of `app` until the element is hittable, then taps it.
+    func scrollIntoViewAndTap(in app: XCUIApplication, maxSwipes: Int = 10) {
+        scrollIntoView(in: app, maxSwipes: maxSwipes)
         tap()
     }
 

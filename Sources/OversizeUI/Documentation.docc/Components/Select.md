@@ -35,6 +35,8 @@ MultiSelect("Tags", options, selection: $tags) { item, _ in
 }
 ```
 
+Both fields take `message:` and follow `fieldLabelPosition(_:)`, like ``InputField``.
+
 ## Pickers Without a Field
 
 ``SelectPicker`` and ``MultiSelectPicker`` are the lists themselves, for your own navigation or
@@ -52,7 +54,19 @@ SelectPicker("Size", ["S", "M", "L"], selection: $size) { item, _ in
 }
 ```
 
+Both pickers show a close button, which suits a sheet. When you push a picker onto a
+`NavigationStack`, hide it, because the back button already closes the screen:
+
+```swift
+NavigationLink("Size") {
+    SelectPicker("Size", ["S", "M", "L"], selection: $size) { item, _ in
+        Text(item)
+    }
+    .selectPickerCloseButton(.hidden)
+}
+```
+
 ## See Also
 
 - ``GridSelect``
-- <doc:SegmentedControl>
+- ``SegmentedControl``

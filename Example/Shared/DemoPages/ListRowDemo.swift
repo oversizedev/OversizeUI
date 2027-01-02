@@ -10,14 +10,14 @@ struct ListRowDemo: View {
     @State private var isOn = true
 
     var body: some View {
-        List {
-            Section("Basic") {
+        ListLayout("ListRow") {
+            ListSection("Basic") {
                 ListRow("Title only")
 
                 ListRow("Title", subtitle: "With subtitle")
             }
 
-            Section("Leading and trailing") {
+            ListSection("Leading and trailing") {
                 ListRow("With icon", leading: {
                     Image.Base.setting.icon()
                 })
@@ -31,10 +31,22 @@ struct ListRowDemo: View {
                 })
             }
 
-            Section("Buttons") {
+            ListSection("Leading size") {
+                ListRow("Image", subtitle: "32 pt", leading: {
+                    Image.Base.calendar
+                })
+                .rowLeadingSize(32)
+
+                ListRow("Long title that takes more than one line in the list", subtitle: "24 pt", leading: {
+                    Image.Base.calendar.icon()
+                })
+            }
+
+            ListSection("Buttons") {
                 ListButton("List button") {}
             }
         }
+        .listLayoutStyle(.insetGrouped)
     }
 }
 

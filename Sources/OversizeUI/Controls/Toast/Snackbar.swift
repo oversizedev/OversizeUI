@@ -13,9 +13,6 @@ public struct Snackbar<Label: View, Actions: View>: View {
 
     @Binding private var isPresented: Bool
 
-    @State private var bottomOffset: CGFloat = 0
-    @State private var opacity: CGFloat = 0
-
     // MARK: Initializers
 
     public init(
@@ -30,15 +27,29 @@ public struct Snackbar<Label: View, Actions: View>: View {
     }
 
     public var body: some View {
-        HStack {
-            if let text {
-                Text(text)
-                    .body(.medium)
-                    .foregroundColor(.onPrimary)
-
-            } else if let label {
-                label
+        ZStack {
+            if isPresented {
+                bar
+                    .transition(.offset(y: 200).combined(with: .opacity))
             }
+        }
+        .animation(.default, value: isPresented)
+        .task(id: isPresented) {
+            await hideAfterDelay()
+        }
+    }
+
+    private var bar: some View {
+        HStack {
+            Group {
+                if let text {
+                    Text(text)
+                } else if let label {
+                    label
+                }
+            }
+            .body(.medium)
+            .foregroundStyle(Color.backgroundPrimary)
 
             Spacer()
 
@@ -64,34 +75,16 @@ public struct Snackbar<Label: View, Actions: View>: View {
             .fill(Color.primary)
         )
         .padding(.small)
-        .opacity(opacity)
-        .offset(y: bottomOffset)
-        .onChange(of: isPresented, perform: { present in
-            if present {
-                presentAnimated()
-            } else {
-                dismissAnimated()
-            }
-        })
     }
 
-    private func presentAnimated() {
-        withAnimation {
-            bottomOffset = 0
-            opacity = 1
+    private func hideAfterDelay() async {
+        guard isPresented else { return }
+        do {
+            try await Task.sleep(for: .seconds(30))
+        } catch {
+            return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 30) {
-            withAnimation {
-                isPresented = false
-            }
-        }
-    }
-
-    private func dismissAnimated() {
-        withAnimation {
-            bottomOffset = 200
-            opacity = 0
-        }
+        isPresented = false
     }
 }
 

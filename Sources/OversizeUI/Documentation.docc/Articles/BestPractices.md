@@ -36,5 +36,6 @@ Text("Card")
 
 ## See Also
 
+- <doc:ChoosingComponents>
 - <doc:Accessibility>
 - ``Layout``

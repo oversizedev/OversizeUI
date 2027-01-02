@@ -12,9 +12,9 @@ struct PriceFieldDemo: View {
     @State private var amount: Decimal = 0
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("PriceField") {
             DemoSectionView("Price field") {
-                PriceField(amount: $amount, currency: .init("USD"))
+                PriceField("Price", amount: $amount, currency: .init("USD"))
                     .accessibilityIdentifier("priceField")
             }
         }

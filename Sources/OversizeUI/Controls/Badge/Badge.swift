@@ -21,6 +21,7 @@ public struct Badge<Label: View>: View {
         HStack {
             label
                 .foregroundColor(color)
+                .iconColor(color)
                 .caption(.medium)
         }
         .padding(.vertical, .xxxSmall)

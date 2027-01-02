@@ -10,6 +10,7 @@ public struct DefaultCalendarDayView: View {
     let date: Date
     @Binding var selection: Date
     @Environment(\.calendar) private var calendar
+    @ScaledMetric(relativeTo: .callout) private var selectionSize: CGFloat = 40
 
     public init(date: Date, selection: Binding<Date>) {
         self.date = date
@@ -23,10 +24,12 @@ public struct DefaultCalendarDayView: View {
             .background {
                 Circle()
                     .fill(selectionCircleFillColor)
-                    .frame(width: 40, height: 40)
+                    .frame(width: min(selectionSize, 52), height: min(selectionSize, 52))
             }
             .padding(.vertical, .xxSmall)
             .contentShape(Rectangle())
+            .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var isSelected: Bool {

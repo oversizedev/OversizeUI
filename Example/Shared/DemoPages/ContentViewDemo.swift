@@ -8,7 +8,7 @@ import SwiftUI
 
 struct ContentViewDemo: View {
     var body: some View {
-        DemoScreen {
+        DemoScreen("ContentView") {
             DemoSectionView("Title only") {
                 ContentView(title: "All caught up")
             }

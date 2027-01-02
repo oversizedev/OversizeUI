@@ -13,7 +13,7 @@ struct DateFieldDemo: View {
     @State private var optionalDate: Date?
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("DateField") {
             DemoSectionView("Date") {
                 DateField("Date", selection: $date)
                     .accessibilityIdentifier("dateField")

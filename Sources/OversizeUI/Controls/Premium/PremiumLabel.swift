@@ -5,24 +5,26 @@
 
 import SwiftUI
 
-public enum PrmiumLabelSize {
+public enum PremiumLabelSize {
     case small, medium
 }
 
 public struct PremiumLabel: View {
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+
     private let image: Image?
     private let text: String
-    private let size: PrmiumLabelSize
-    private var isMonohrom = false
+    private let size: PremiumLabelSize
+    private var isMonochrome = false
 
-    public init(text: String = "Pro", size: PrmiumLabelSize = .medium) {
-        self.text = text
+    public init(text: String? = nil, size: PremiumLabelSize = .medium) {
+        self.text = text ?? Strings.pro
         self.size = size
         image = nil
     }
 
-    public init(image: Image, text: String = "Pro", size: PrmiumLabelSize = .medium) {
-        self.text = text
+    public init(image: Image, text: String? = nil, size: PremiumLabelSize = .medium) {
+        self.text = text ?? Strings.pro
         self.size = size
         self.image = image
     }
@@ -33,11 +35,11 @@ public struct PremiumLabel: View {
                 if let image {
                     image
                         .renderingMode(.template)
-                        .foregroundColor(isMonohrom ? Color(red: 0.718, green: 0.325, blue: 0.459) : .onPrimary)
+                        .foregroundColor(isMonochrome ? Color(red: 0.718, green: 0.325, blue: 0.459) : .onPrimary)
                 }
                 Text(text)
-                    .font(.system(size: fontSize, weight: .heavy))
-                    .foregroundColor(isMonohrom ? Color(red: 0.718, green: 0.325, blue: 0.459) : .onPrimary)
+                    .font(.system(size: fontSize * textScale, weight: .heavy))
+                    .foregroundColor(isMonochrome ? Color(red: 0.718, green: 0.325, blue: 0.459) : .onPrimary)
             }
             .padding(.leading, leadingPadding)
             .padding(.trailing, trailingPadding)
@@ -45,7 +47,7 @@ public struct PremiumLabel: View {
         }
         .background {
             Group {
-                if isMonohrom {
+                if isMonochrome {
                     RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .fill(Color.onPrimary)
                 } else {
@@ -110,10 +112,22 @@ public struct PremiumLabel: View {
         }
     }
 
-    public func monochrom(isMonohrom: Bool = true) -> PremiumLabel {
+    public func monochrome(_ isMonochrome: Bool = true) -> PremiumLabel {
         var control = self
-        control.isMonohrom = isMonohrom
+        control.isMonochrome = isMonochrome
         return control
+    }
+}
+
+// MARK: - Deprecated
+
+@available(*, deprecated, renamed: "PremiumLabelSize")
+public typealias PrmiumLabelSize = PremiumLabelSize
+
+@available(*, deprecated, renamed: "monochrome(_:)")
+public extension PremiumLabel {
+    func monochrom(isMonohrom: Bool = true) -> PremiumLabel {
+        monochrome(isMonohrom)
     }
 }
 

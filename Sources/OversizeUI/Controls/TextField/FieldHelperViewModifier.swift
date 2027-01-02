@@ -5,13 +5,20 @@
 
 import SwiftUI
 
+@available(*, deprecated, message: "Use FieldMessage")
 public enum FieldHelperStyle {
     case none
     case helperText
     case errorText
-    case sussesText
+    case successText
+
+    @available(*, deprecated, renamed: "successText")
+    public static var sussesText: FieldHelperStyle {
+        .successText
+    }
 }
 
+@available(*, deprecated, message: "Pass message: to the field")
 public struct FieldHelperViewModifier: ViewModifier {
     @Environment(\.theme) private var theme: ThemeSettings
     @Environment(\.platform) private var platform: Platform
@@ -41,7 +48,7 @@ public struct FieldHelperViewModifier: ViewModifier {
             Color.onSurfaceSecondary
         case .errorText:
             Color.error
-        case .sussesText:
+        case .successText:
             Color.success
         case .none:
             Color.clear
@@ -49,6 +56,7 @@ public struct FieldHelperViewModifier: ViewModifier {
     }
 }
 
+@available(*, deprecated, message: "Pass message: to the field")
 public extension View {
     func fieldHelper(_ text: Binding<String>, style: Binding<FieldHelperStyle>) -> some View {
         modifier(FieldHelperViewModifier(helperText: text, helperStyle: style))

@@ -6,13 +6,18 @@
 import SwiftUI
 
 public extension View {
-    func iconOnSurface(_ surfaceStyle: SurfaceStyle = .secondary, surfaceSolor: Color? = nil) -> some View {
+    func iconOnSurface(_ surfaceStyle: SurfaceStyle = .secondary, surfaceColor: Color? = nil) -> some View {
         Surface {
             self.foregroundColor(Color.onSurfacePrimary)
         }
-        .surfaceBackgroundColor(surfaceSolor)
+        .surfaceBackgroundColor(surfaceColor)
         .surfaceStyle(surfaceStyle)
         .surfaceContentMargins(.xxSmall)
         .surfaceRadius(.xSmall)
+    }
+
+    @available(*, deprecated, renamed: "iconOnSurface(_:surfaceColor:)")
+    func iconOnSurface(_ surfaceStyle: SurfaceStyle = .secondary, surfaceSolor: Color?) -> some View {
+        iconOnSurface(surfaceStyle, surfaceColor: surfaceSolor)
     }
 }

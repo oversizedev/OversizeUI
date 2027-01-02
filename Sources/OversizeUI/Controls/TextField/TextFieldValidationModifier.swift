@@ -5,6 +5,7 @@
 
 import SwiftUI
 
+@available(*, deprecated, message: "Pass message: .error(_:) to the field")
 public struct TextFieldValidationModifier: ViewModifier {
     @Environment(\.theme) private var theme: ThemeSettings
     @Binding public var validation: Validation
@@ -28,6 +29,7 @@ public struct TextFieldValidationModifier: ViewModifier {
     }
 }
 
+@available(*, deprecated, message: "Pass message: .error(_:) to the field")
 public extension View {
     func validationHelper(_ validation: Binding<Validation>) -> some View {
         modifier(TextFieldValidationModifier(validation: validation))

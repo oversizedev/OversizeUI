@@ -119,7 +119,7 @@ public struct NoticeView<A: View>: View {
                     }
                 }
 
-                #if os(iOS)
+                #if os(iOS) || os(macOS)
                 if actions != nil {
                     HStack(spacing: .small) {
                         actions
@@ -133,13 +133,14 @@ public struct NoticeView<A: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .overlay(alignment: .topTrailing) {
-            #if os(iOS)
+            #if os(iOS) || os(macOS)
             if closeAction != nil {
                 Button {
                     closeAction?()
                 } label: {
                     Image.Base.Close.mini.icon()
                 }
+                .accessibilityLabel(Strings.close)
                 .buttonStyle(subtitle != nil ? .iconTertiary : .iconQuaternary)
                 .controlBorderShape(.capsule)
                 .padding(.small)

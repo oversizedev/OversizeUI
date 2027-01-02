@@ -25,19 +25,12 @@ public struct ListLayout<
     public var body: some View {
         @ViewBuilder
         var list: some View {
-            SwiftUI.List(selection: $selection) {
-                SwiftUI.Group(sections: content) { sections in
-                    SwiftUI.ForEach(sections) { section in
-                        ListLayoutSectionView(section: section)
-                    }
-                }
-                .environment(\.listLayoutStyle, listStyle)
-            }
-            .navigationTitle(title)
-            .environment(\.defaultMinListHeaderHeight, 40)
-            .environment(\.defaultMinListRowHeight, 56)
-            .background(backgroundView.ignoresSafeArea())
-            .scrollContentBackground(.hidden)
+            sectionedList
+                .navigationTitle(title)
+                .environment(\.defaultMinListHeaderHeight, 40)
+                .environment(\.defaultMinListRowHeight, 56)
+                .background(backgroundView.ignoresSafeArea())
+                .scrollContentBackground(.hidden)
         }
 
         #if os(iOS)
@@ -75,6 +68,33 @@ public struct ListLayout<
         #endif
 
         return styledList
+    }
+
+    @ViewBuilder
+    private var sectionedList: some View {
+        #if os(macOS)
+        SwiftUI.Group(sections: content) { sections in
+            SwiftUI.List(selection: $selection) {
+                sectionViews(sections)
+            }
+        }
+        #else
+        SwiftUI.List(selection: $selection) {
+            SwiftUI.Group(sections: content) { sections in
+                sectionViews(sections)
+            }
+        }
+        #endif
+    }
+
+    private func sectionViews(_ sections: SectionCollection) -> some View {
+        SwiftUI.ForEach(sections) { section in
+            ListLayoutSectionView(
+                section: section,
+                isSelectable: SelectionValue.self != Never.self
+            )
+        }
+        .environment(\.listLayoutStyle, listStyle)
     }
 
     private var backgroundView: some View {

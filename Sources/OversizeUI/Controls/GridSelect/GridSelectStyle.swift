@@ -8,8 +8,8 @@ import SwiftUI
 // MARK: - Styles
 
 public enum GridSelectStyleType {
-    case `default`(selected: GridSelectSeletionStyle = .accentSurface, icon: GridSelectSeletionIconStyle = .none)
-    case onlySelection(selected: GridSelectSeletionStyle = .shadowSurface, icon: GridSelectSeletionIconStyle = .none)
+    case `default`(selected: GridSelectSelectionStyle = .accentSurface, icon: GridSelectSelectionIconStyle = .none)
+    case onlySelection(selected: GridSelectSelectionStyle = .shadowSurface, icon: GridSelectSelectionIconStyle = .none)
 }
 
 public extension View {
@@ -19,8 +19,8 @@ public extension View {
             let style: IslandGridSelectStyle = .init()
 
             return environment(\.gridSelectStyle, AnyGridSelectStyle(
-                seletionStyle: selected,
-                unseletionStyle: style.unseletionStyle,
+                selectionStyle: selected,
+                unselectionStyle: style.unselectionStyle,
                 icon: icon,
                 style: style
             ))
@@ -28,8 +28,8 @@ public extension View {
             let style: SelectionOnlyGridSelectStyle = .init()
 
             return environment(\.gridSelectStyle, AnyGridSelectStyle(
-                seletionStyle: selected,
-                unseletionStyle: style.unseletionStyle,
+                selectionStyle: selected,
+                unselectionStyle: style.unselectionStyle,
                 icon: icon,
                 style: style
             ))
@@ -39,9 +39,9 @@ public extension View {
 
 public struct IslandGridSelectStyle: GridSelectStyle {
     public init() {}
-    public var seletionStyle: GridSelectSeletionStyle = .accentSurface
-    public var unseletionStyle: GridSelectUnseletionStyle = .surface
-    public var icon: GridSelectSeletionIconStyle = .none
+    public var selectionStyle: GridSelectSelectionStyle = .accentSurface
+    public var unselectionStyle: GridSelectUnselectionStyle = .surface
+    public var icon: GridSelectSelectionIconStyle = .none
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -50,9 +50,9 @@ public struct IslandGridSelectStyle: GridSelectStyle {
 
 public struct SelectionOnlyGridSelectStyle: GridSelectStyle {
     public init() {}
-    public var seletionStyle: GridSelectSeletionStyle = .shadowSurface
-    public var unseletionStyle: GridSelectUnseletionStyle = .clean
-    public var icon: GridSelectSeletionIconStyle = .none
+    public var selectionStyle: GridSelectSelectionStyle = .shadowSurface
+    public var unselectionStyle: GridSelectUnselectionStyle = .clean
+    public var icon: GridSelectSelectionIconStyle = .none
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -61,19 +61,19 @@ public struct SelectionOnlyGridSelectStyle: GridSelectStyle {
 
 // MARK: - Support
 
-public enum GridSelectSeletionIconStyle: Sendable {
+public enum GridSelectSelectionIconStyle: Sendable {
     case none
     case checkbox(alignment: Alignment = .bottomTrailing)
     case radio(alignment: Alignment = .bottomTrailing)
 }
 
-public enum GridSelectSeletionStyle: Sendable {
+public enum GridSelectSelectionStyle: Sendable {
     case shadowSurface
     case graySurface
     case accentSurface
 }
 
-public enum GridSelectUnseletionStyle: Sendable {
+public enum GridSelectUnselectionStyle: Sendable {
     case clean
     case surface
 }
@@ -82,9 +82,9 @@ public protocol GridSelectStyle: Sendable {
     associatedtype Body: View
     typealias Configuration = GridSelectConfiguration
 
-    var seletionStyle: GridSelectSeletionStyle { get }
-    var unseletionStyle: GridSelectUnseletionStyle { get }
-    var icon: GridSelectSeletionIconStyle { get }
+    var selectionStyle: GridSelectSelectionStyle { get }
+    var unselectionStyle: GridSelectUnselectionStyle { get }
+    var icon: GridSelectSelectionIconStyle { get }
 
     func makeBody(configuration: Self.Configuration) -> Self.Body
 }
@@ -103,20 +103,20 @@ public struct GridSelectConfiguration {
 }
 
 public struct AnyGridSelectStyle: GridSelectStyle {
-    public var seletionStyle: GridSelectSeletionStyle
-    public var unseletionStyle: GridSelectUnseletionStyle
-    public var icon: GridSelectSeletionIconStyle
+    public var selectionStyle: GridSelectSelectionStyle
+    public var unselectionStyle: GridSelectUnselectionStyle
+    public var icon: GridSelectSelectionIconStyle
 
     private var _makeBody: @Sendable (Configuration) -> AnyView
 
     public init(
-        seletionStyle: GridSelectSeletionStyle,
-        unseletionStyle: GridSelectUnseletionStyle,
-        icon: GridSelectSeletionIconStyle,
+        selectionStyle: GridSelectSelectionStyle,
+        unselectionStyle: GridSelectUnselectionStyle,
+        icon: GridSelectSelectionIconStyle,
         style: some GridSelectStyle
     ) {
-        self.seletionStyle = seletionStyle
-        self.unseletionStyle = unseletionStyle
+        self.selectionStyle = selectionStyle
+        self.unselectionStyle = unselectionStyle
         self.icon = icon
         _makeBody = { configuration in
             AnyView(style.makeBody(configuration: configuration))
@@ -130,8 +130,8 @@ public struct AnyGridSelectStyle: GridSelectStyle {
 
 public extension EnvironmentValues {
     @Entry var gridSelectStyle: AnyGridSelectStyle = .init(
-        seletionStyle: .accentSurface,
-        unseletionStyle: .surface,
+        selectionStyle: .accentSurface,
+        unselectionStyle: .surface,
         icon: .none,
         style: IslandGridSelectStyle()
     )
@@ -140,10 +140,21 @@ public extension EnvironmentValues {
 public extension View {
     func gridSelectStyle(_ style: some GridSelectStyle) -> some View {
         environment(\.gridSelectStyle, AnyGridSelectStyle(
-            seletionStyle: style.seletionStyle,
-            unseletionStyle: style.unseletionStyle,
+            selectionStyle: style.selectionStyle,
+            unselectionStyle: style.unselectionStyle,
             icon: style.icon,
             style: style
         ))
     }
 }
+
+// MARK: - Deprecated
+
+@available(*, deprecated, renamed: "GridSelectSelectionIconStyle")
+public typealias GridSelectSeletionIconStyle = GridSelectSelectionIconStyle
+
+@available(*, deprecated, renamed: "GridSelectSelectionStyle")
+public typealias GridSelectSeletionStyle = GridSelectSelectionStyle
+
+@available(*, deprecated, renamed: "GridSelectUnselectionStyle")
+public typealias GridSelectUnseletionStyle = GridSelectUnselectionStyle

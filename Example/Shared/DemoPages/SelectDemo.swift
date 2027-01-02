@@ -13,14 +13,23 @@ struct SelectDemo: View {
     @State private var selection = "One"
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("Select") {
             DemoSectionView("Select") {
-                Select("Select", items, selection: $selection) { item, isSelected in
-                    Radio(item, isOn: isSelected)
+                Select("Select", items, selection: $selection) { item, _ in
+                    Text(item)
                 } selectionView: { selected in
                     Text(selected)
                 }
                 .accessibilityIdentifier("selectField")
+            }
+
+            DemoSectionView("Label and message") {
+                Select("Select", items, selection: $selection, message: .error("Choose another option")) { item, _ in
+                    Text(item)
+                } selectionView: { selected in
+                    Text(selected)
+                }
+                .fieldLabelPosition(.adjacent)
             }
         }
     }

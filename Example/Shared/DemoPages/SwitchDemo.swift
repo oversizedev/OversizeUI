@@ -12,8 +12,8 @@ struct SwitchDemo: View {
     @State private var withSubtitle = true
 
     var body: some View {
-        DemoScreen {
-            DemoSectionView("Alignment") {
+        DemoScreen("Switch") {
+            DemoSectionView("Alignment", style: .rows) {
                 Switch("Trailing", isOn: $trailing)
                     .accessibilityIdentifier("trailingSwitch")
 
@@ -21,11 +21,11 @@ struct SwitchDemo: View {
                     .accessibilityIdentifier("leadingSwitch")
             }
 
-            DemoSectionView("Subtitle") {
+            DemoSectionView("Subtitle", style: .rows) {
                 Switch("Notifications", subtitle: "Receive push notifications", isOn: $withSubtitle)
             }
 
-            DemoSectionView("Disabled") {
+            DemoSectionView("Disabled", style: .rows) {
                 Switch("Disabled", isOn: .constant(true))
                     .disabled(true)
             }
