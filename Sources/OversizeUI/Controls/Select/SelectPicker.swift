@@ -131,7 +131,6 @@ public struct SelectPicker<Element: Hashable, Content: View, Actions: View, Cont
                 )
                 .headline()
                 .onSurfacePrimary()
-                .selectOptionMargins()
             }
         }
     }

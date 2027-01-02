@@ -138,7 +138,6 @@ public struct Select<Element: Equatable, Content: View, Selection: View, Actions
                             )
                             .headline()
                             .onSurfacePrimary()
-                            .selectOptionMargins()
                         }
                     }
                 }

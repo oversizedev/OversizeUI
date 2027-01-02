@@ -38,14 +38,6 @@ public struct Switch<Label: View>: View {
                 content(alignment: alignment)
             }
             .contentShape(Rectangle())
-            .padding(
-                SwiftUI.EdgeInsets(
-                    top: title == nil ? .zero : contentInset.top,
-                    leading: .zero,
-                    bottom: title == nil ? .zero : contentInset.bottom,
-                    trailing: .zero
-                )
-            )
         }
         .buttonStyle(.row)
     }
@@ -71,6 +63,7 @@ public struct Switch<Label: View>: View {
     private var labelContent: some View {
         if let label = label() {
             label
+                .selectOptionMargins(includesLeading: alignment == .trailing)
         } else {
             VStack(alignment: .leading, spacing: .zero) {
                 Text(title ?? "")
@@ -83,7 +76,7 @@ public struct Switch<Label: View>: View {
                         .foregroundColor(.onSurfaceSecondary)
                 }
             }
-            .padding(.leading, contentInset.leading)
+            .selectOptionMargins(includesLeading: alignment == .trailing)
         }
     }
 

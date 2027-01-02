@@ -141,7 +141,6 @@ public struct MultiSelect<Element: Equatable, Content: View, Selection: View, Ac
                                 }
                             ), label: {
                                 content(data[index], isSelected)
-                                    .selectOptionMargins()
                             })
                         }
                     }

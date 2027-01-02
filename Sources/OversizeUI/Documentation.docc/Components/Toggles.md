@@ -36,6 +36,11 @@ VStack {
 }
 ```
 
+## Custom Labels
+
+``Checkbox``, ``Radio`` and ``Switch`` apply `rowContentMargins(_:)` to a custom label, so it lines up
+with a title and needs no padding of its own. A ``Row`` used as the label doesn't add a second margin.
+
 ## Toggle Styles
 
 The native `Toggle` accepts `.checkboxRow` and `.radio`:

@@ -60,8 +60,9 @@ public struct Radio<Label: View>: View {
         case .leading:
             radioImage(isEnabled: isEnabled, isOn: isOn)
                 .padding(.leading, contentInset.leading)
-            
+
             labelContent
+                .frame(maxWidth: .infinity, alignment: .leading)
 
         case .trailing:
             labelContent
@@ -75,11 +76,12 @@ public struct Radio<Label: View>: View {
     private var labelContent: some View {
         if let label = label() {
             label
+                .selectOptionMargins(includesLeading: alignment == .trailing)
         } else {
             Text(title ?? "")
                 .headline(.medium)
                 .foregroundColor(foregroundColor)
-                .padding(contentInset)
+                .selectOptionMargins(includesLeading: alignment == .trailing)
         }
     }
 

@@ -67,11 +67,12 @@ public struct Checkbox<Label: View>: View {
     private var labelContent: some View {
         if let label = label() {
             label
+                .selectOptionMargins(includesLeading: alignment == .trailing)
         } else {
             Text(title ?? "")
                 .headline(.medium)
                 .foregroundColor(foregroundColor)
-                .padding(contentInset)
+                .selectOptionMargins(includesLeading: alignment == .trailing)
         }
     }
 
@@ -87,7 +88,7 @@ public struct Checkbox<Label: View>: View {
                 .opacity(isOn ? 1 : 0)
 
             Image(systemName: "checkmark")
-                .font(.caption.weight(.black))
+                .font(.system(size: 12, weight: .black))
                 .foregroundColor(.onPrimary.opacity(isEnabled ? 1 : 0.5))
                 .opacity(isOn ? 1 : 0)
         }
