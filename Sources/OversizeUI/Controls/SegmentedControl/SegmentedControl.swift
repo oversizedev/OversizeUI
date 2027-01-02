@@ -44,8 +44,18 @@ public struct SegmentedControl<SelectionValue: Hashable, Content: View>: View {
         case .fill, .leading:
             styledSegments
         case .scroll:
-            ScrollView(.horizontal, showsIndicators: false) {
-                styledSegments
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    styledSegments
+                }
+                .onAppear {
+                    proxy.scrollTo(selection)
+                }
+                .onChange(of: selection) { _, newValue in
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        proxy.scrollTo(newValue)
+                    }
+                }
             }
         }
     }
@@ -91,6 +101,7 @@ public struct SegmentedControl<SelectionValue: Hashable, Content: View>: View {
                 subview
             }
             .matchedGeometryEffect(id: segmentValue, in: namespace)
+            .id(segmentValue)
             .padding(.trailing, style == .island ? .xSmall : .zero)
         } else {
             subview

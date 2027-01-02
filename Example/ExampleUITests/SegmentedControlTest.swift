@@ -41,4 +41,21 @@ final class SegmentedControlTest: BaseTest {
         XCTAssertTrue(app.buttons["Three"].firstMatch.isSelected)
         XCTAssertFalse(app.buttons["One"].firstMatch.isSelected)
     }
+
+    func testScrollsTheSelectedSegmentIntoView() {
+        let segments = app.buttons.matching(NSPredicate(format: "label == %@", "At the end of the month"))
+        let segment: XCUIElement = segments.element(boundBy: 1)
+        segment.scrollIntoView(in: app)
+        let window = app.windows.firstMatch.frame
+        app.buttons.matching(NSPredicate(format: "label == %@", "Once in two weeks")).element(boundBy: 1).tap()
+        XCTAssertGreaterThan(segment.frame.maxX, window.maxX)
+
+        segments.element(boundBy: 0).tap()
+
+        let expectation = expectation(
+            for: NSPredicate { _, _ in segment.frame.maxX <= window.maxX },
+            evaluatedWith: segment
+        )
+        wait(for: [expectation], timeout: 5)
+    }
 }
