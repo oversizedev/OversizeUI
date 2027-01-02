@@ -136,6 +136,13 @@ public struct OversizeButtonStyle: ButtonStyle {
                     $0
                         .background(background(for: configuration.role))
                         .glassEffect(.clear.interactive())
+                        .overlay {
+                            if type == .secondary {
+                                Capsule()
+                                    .strokeBorder(Color.onSurfacePrimary.opacity(0.15), lineWidth: 1)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                 }, else: {
                     $0
                         .scaleEffect(configuration.isPressed ? 1.15 : 1)

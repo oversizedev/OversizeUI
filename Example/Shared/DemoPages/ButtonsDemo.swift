@@ -91,14 +91,16 @@ struct ButtonsDemo: View {
                     .disabled(true)
             }
 
-            DemoSectionView("Radius and elevation") {
-                Button("Extra large radius") {}
-                    .buttonStyle(.primary)
-                    .controlRadius(.xLarge)
+            if #unavailable(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0) {
+                DemoSectionView("Radius and elevation") {
+                    Button("Extra large radius") {}
+                        .buttonStyle(.primary)
+                        .controlRadius(.xLarge)
 
-                Button("Elevated") {}
-                    .buttonStyle(.secondary)
-                    .elevation(.z2)
+                    Button("Elevated") {}
+                        .buttonStyle(.secondary)
+                        .elevation(.z2)
+                }
             }
 
             #if os(iOS) || os(macOS) || os(watchOS)
