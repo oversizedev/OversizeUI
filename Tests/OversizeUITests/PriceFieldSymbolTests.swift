@@ -3,8 +3,8 @@
 // PriceFieldSymbolTests.swift, created on 02.01.2027
 //
 
-@testable import OversizeUI
 import Foundation
+@testable import OversizeUI
 import Testing
 
 @MainActor
