@@ -14,7 +14,7 @@ struct ElevationDemo: View {
                     Surface {
                         Text("z\(elevation.rawValue)")
                     }
-                    .elevation(elevation)
+                    .surfaceElevation(elevation)
                 }
             }
         }
