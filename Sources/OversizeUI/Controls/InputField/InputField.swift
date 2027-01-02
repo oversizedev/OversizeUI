@@ -51,7 +51,7 @@ public struct InputField<Leading: View, Trailing: View>: View {
                     }
 
                     styledInput
-                        .headline(.medium)
+                        .textInputHeadline()
                         .foregroundStyle(Color.onSurfacePrimary)
                         .offset(y: inputOffset)
                         .redacted(reason: isLoading ? .placeholder : [])

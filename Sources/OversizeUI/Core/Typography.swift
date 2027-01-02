@@ -23,6 +23,7 @@ public struct Typography: ViewModifier {
     private let fontStyle: Font.TextStyle
     private let isBold: Bool?
     private let weight: Font.Weight?
+    private var leading: Font.Leading = .tight
 
     public nonisolated init(fontStyle: Font.TextStyle, isBold: Bool? = nil, weight: Font.Weight? = nil) {
         self.fontStyle = fontStyle
@@ -30,12 +31,17 @@ public struct Typography: ViewModifier {
         self.weight = weight
     }
 
+    nonisolated init(fontStyle: Font.TextStyle, weight: Font.Weight, leading: Font.Leading) {
+        self.init(fontStyle: fontStyle, weight: weight)
+        self.leading = leading
+    }
+
     public func body(content: Content) -> some View {
         content
             .font(
                 .system(fontStyle, design: fontDesign)
                     .weight(fontWeight)
-                    .leading(.tight)
+                    .leading(leading)
             )
             .lineSpacing(lineHeight * 0.2)
             .frame(minHeight: lineHeight)
@@ -294,5 +300,17 @@ public extension View {
 
     nonisolated func caption2(_ weight: Font.Weight) -> some View {
         modifier(Typography(fontStyle: .caption2, weight: weight))
+    }
+}
+
+// MARK: - Text input
+
+extension View {
+    nonisolated func textInputHeadline() -> some View {
+        #if os(macOS)
+        modifier(Typography(fontStyle: .headline, weight: .medium, leading: .standard))
+        #else
+        headline(.medium)
+        #endif
     }
 }

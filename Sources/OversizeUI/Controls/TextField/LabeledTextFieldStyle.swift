@@ -38,7 +38,7 @@ public struct LabeledTextFieldStyle: TextFieldStyle {
             ZStack(alignment: .leading) {
                 labelTextView
                 configuration
-                    .headline(.medium)
+                    .textInputHeadline()
                     .foregroundColor(.onSurfacePrimary)
                     .padding(.trailing, trailingInset)
                     .padding(padding)
