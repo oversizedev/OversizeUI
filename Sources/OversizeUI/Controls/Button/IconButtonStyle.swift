@@ -75,8 +75,7 @@ public struct IconButtonStyle: ButtonStyle {
     @ViewBuilder
     private func loadingView(for role: ButtonRole?, label: some View) -> some View {
         if isLoading {
-            ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: palette(for: role).foreground))
+            ButtonLoadingIndicator(tint: palette(for: role).foreground)
                 .accessibilityLabel { _ in label }
         }
     }
