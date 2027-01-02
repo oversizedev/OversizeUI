@@ -120,7 +120,12 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
 
     private var defaultPlaceholderPadding: SwiftUI.EdgeInsets {
         #if os(macOS)
-        return labelPadding
+        return .init(
+            top: padding.top,
+            leading: padding.leading + 5,
+            bottom: padding.bottom,
+            trailing: padding.trailing
+        )
         #else
         return .init(
             top: padding.top + 8,
@@ -150,11 +155,7 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
         case .default:
             if text.isEmpty {
                 Text(placeholder)
-                #if os(macOS)
-                    .subheadline()
-                #else
                     .headline(.medium)
-                #endif
                     .onSurfaceTertiary()
                     .opacity(0.7)
                     .padding(defaultPlaceholderPadding)
