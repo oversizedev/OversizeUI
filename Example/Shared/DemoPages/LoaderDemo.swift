@@ -8,6 +8,7 @@ import SwiftUI
 
 struct LoaderDemo: View {
     @State private var isLoading = true
+    @State private var saveCount = 0
 
     var body: some View {
         DemoScreen {
@@ -24,12 +25,21 @@ struct LoaderDemo: View {
             #endif
 
             DemoSectionView("Loading modifier") {
-                Button("Toggle loading") {
-                    isLoading.toggle()
+                Button("Save") {
+                    saveCount += 1
                 }
                 .buttonStyle(.primary)
                 .loading(isLoading)
                 .accessibilityIdentifier("loadingButton")
+
+                Text("Saved \(saveCount) times")
+                    .accessibilityIdentifier("saveCount")
+
+                Button("Toggle loading") {
+                    isLoading.toggle()
+                }
+                .buttonStyle(.tertiary)
+                .accessibilityIdentifier("toggleLoadingButton")
             }
         }
     }

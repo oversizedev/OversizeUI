@@ -54,14 +54,13 @@ public struct LoaderOverlayView: View {
 
             if surface {
                 Surface {
-                    VStack(spacing: 20) {
+                    VStack(spacing: .medium) {
                         containedView()
 
                         if showText {
                             Text(text.isEmpty ? Strings.loading : text)
                                 .headline(.semibold)
                                 .onSurfaceTertiary()
-                                .offset(y: 8)
                         }
                     }
                     .padding()
@@ -69,19 +68,18 @@ public struct LoaderOverlayView: View {
                 .surfaceStyle(.primary)
                 .elevation(.z4)
             } else {
-                VStack(spacing: 20) {
+                VStack(spacing: .medium) {
                     containedView()
 
                     if showText {
                         Text(text.isEmpty ? Strings.loading : text)
                             .headline(.semibold)
                             .onSurfaceTertiary()
-                            .offset(y: 8)
                     }
                 }
                 .padding()
                 .background {
-                    Capsule()
+                    RoundedRectangle(cornerRadius: .medium, style: .continuous)
                         .fillSurfaceSecondary()
                 }
             }

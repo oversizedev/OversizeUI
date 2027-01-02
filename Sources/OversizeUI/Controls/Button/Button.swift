@@ -149,6 +149,7 @@ public struct OversizeButtonStyle: ButtonStyle {
                         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
                 })
                 .overlay(loadingView(for: configuration.role, label: configuration.label))
+                .allowsHitTesting(!isLoading)
         } else {
             configuration.label
                 .body(.semibold)
@@ -161,6 +162,7 @@ public struct OversizeButtonStyle: ButtonStyle {
                 .overlay(loadingView(for: configuration.role, label: configuration.label))
                 .scaleEffect(configuration.isPressed ? 0.95 : 1)
                 .shadowElevation(isEnabled ? elevation : .z0)
+                .allowsHitTesting(!isLoading)
         }
     }
 

@@ -72,6 +72,8 @@ Button("Saving") {}
     .loading(true)
 ```
 
+A loading button ignores taps.
+
 ## Destructive Role
 
 ```swift
