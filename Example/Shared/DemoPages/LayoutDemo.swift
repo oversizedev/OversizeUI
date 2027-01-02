@@ -36,15 +36,16 @@ struct LayoutDemo: View {
             Section("Dotted background") {
                 Button("Create a new group") {}
                     .accessibilityIdentifier("dottedSectionButton")
+                    .padding(.medium)
             }
             .sectionBackgroundStyle(.dotted)
 
             Section("Style") {
-                Button("Plain") { style = .plain }
-                Button("Inset") { style = .inset }
-                Button("Inset grouped") { style = .insetGrouped }
-                Button("Small inset grouped") { style = .smallInsetGrouped }
-                Button("Grouped") { style = .grouped }
+                Row("Plain") { style = .plain }
+                Row("Inset") { style = .inset }
+                Row("Inset grouped") { style = .insetGrouped }
+                Row("Small inset grouped") { style = .smallInsetGrouped }
+                Row("Grouped") { style = .grouped }
             }
         }
         .listLayoutStyle(style)

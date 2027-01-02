@@ -28,7 +28,10 @@ public struct ListLayout<
             SwiftUI.List(selection: $selection) {
                 SwiftUI.Group(sections: content) { sections in
                     SwiftUI.ForEach(sections) { section in
-                        ListLayoutSectionView(section: section)
+                        ListLayoutSectionView(
+                            section: section,
+                            isSelectable: SelectionValue.self != Never.self
+                        )
                     }
                 }
                 .environment(\.listLayoutStyle, listStyle)

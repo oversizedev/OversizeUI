@@ -33,7 +33,9 @@ public struct ListCoverLayout<
         var list: some View {
             ZStack(alignment: .top) {
                 cover
+                    #if os(macOS)
                     .zIndex(1)
+                    #endif
                     .frame(
                         maxWidth: .infinity,
                         maxHeight: .infinity,
@@ -62,7 +64,10 @@ public struct ListCoverLayout<
                     #endif
                     SwiftUI.Group(sections: content) { sections in
                         SwiftUI.ForEach(sections) { section in
-                            ListLayoutSectionView(section: section)
+                            ListLayoutSectionView(
+                                section: section,
+                                isSelectable: SelectionValue.self != Never.self
+                            )
                         }
                     }
                     .environment(\.listLayoutStyle, listStyle)

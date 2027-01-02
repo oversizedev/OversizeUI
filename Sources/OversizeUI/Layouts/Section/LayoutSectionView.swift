@@ -109,6 +109,7 @@ struct LayoutSectionView: View {
         let lastID = section.content.last?.id
         return ForEach(section.content) { subview in
             subview
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .bottom) {
                     if isBordered, lastID != subview.id {
                         Separator()

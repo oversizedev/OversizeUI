@@ -12,6 +12,7 @@ struct ListLayoutSectionView: View {
     @Environment(\.sectionTitleSeparator) private var defaultTitleSeparator
 
     let section: SectionConfiguration
+    let isSelectable: Bool
 
     var body: some View {
         let titlePosition = section.containerValues.sectionTitlePosition ?? defaultTitlePosition
@@ -28,11 +29,13 @@ struct ListLayoutSectionView: View {
                             .padding(titleSeparator == .hidden ? .top : .vertical, titleSeparator == .hidden ? .regular : .small)
                             .padding(.horizontal, .medium)
                             .listRowSeparator(titleSeparator, edges: .bottom)
+                            .listRowBackground(rowBackground)
                             .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
                             .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                             .alignmentGuide(.listRowSeparatorTrailing) { d in d.width }
                     }
                     section.content
+                        .listRowBackground(rowBackground)
                 } header: {
                     if isHeaderOutside {
                         section.header
@@ -47,8 +50,10 @@ struct ListLayoutSectionView: View {
                     if isHeaderInside {
                         section.header
                             .listRowSeparator(titleSeparator, edges: .bottom)
+                            .listRowBackground(rowBackground)
                     }
                     section.content
+                        .listRowBackground(rowBackground)
                 } header: {
                     if isHeaderOutside {
                         section.header
@@ -76,6 +81,16 @@ struct ListLayoutSectionView: View {
             #endif
         }
         return sectionView
+    }
+
+    private var rowBackground: Color? {
+        guard !isSelectable else { return nil }
+        return switch listStyle {
+        case .plain, .inset:
+            .backgroundPrimary
+        case .grouped, .insetGrouped, .smallInsetGrouped:
+            .surfacePrimary
+        }
     }
 
     var listSectionHorizontalMargins: CGFloat {
