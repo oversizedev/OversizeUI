@@ -71,6 +71,8 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
                     action?()
                 } label: {
                     content(data[index], isSelected)
+                        .padding(selectionIconEdges, selectionIconSpace)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background {
                             if isSelected {
                                 selectionSurface
@@ -82,12 +84,33 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
                             }
                         }
                         .background(getUnselection(unselectionStyle: style.unselectionStyle))
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
         .animation(.easeInOut(duration: 0.3), value: selection)
+    }
+
+    private var selectionIconEdges: SwiftUI.Edge.Set {
+        switch style.icon {
+        case .none:
+            []
+        case let .checkbox(alignment), let .radio(alignment):
+            switch alignment.vertical {
+            case .top:
+                .top
+            case .bottom:
+                .bottom
+            default:
+                .horizontal
+            }
+        }
+    }
+
+    private var selectionIconSpace: CGFloat {
+        Space.large.rawValue + Space.small.rawValue
     }
 
     private var selectionOverlay: some View {
@@ -180,6 +203,7 @@ public struct GridSelect<Element: Equatable, Content: View, Selection: View>: Vi
                         .foregroundColor(Color.accent)
                         .shadowElevation(.z2)
                     Circle()
+                        .foregroundColor(Color.onPrimary)
                         .frame(width: .small, height: .small)
                 }.frame(width: .large, height: .large)
                     .padding(.small)
