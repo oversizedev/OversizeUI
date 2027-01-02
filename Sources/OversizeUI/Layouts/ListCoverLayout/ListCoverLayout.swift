@@ -32,21 +32,53 @@ public struct ListCoverLayout<
         @ViewBuilder
         var list: some View {
             ZStack(alignment: .top) {
-                cover
-                    #if os(macOS)
-                    .zIndex(1)
-                    #endif
-                    .frame(
-                        maxWidth: .infinity,
-                        maxHeight: .infinity,
-                        alignment: .center
-                    )
-                    .background {
-                        coverBackground
-                            .ignoresSafeArea(edges: .all)
-                    }
-                    .frame(height: coverStretchHeight)
-                    .offset(y: coverScrollOffset)
+                #if os(macOS)
+                stretchedCover {
+                    cover
+                        .frame(
+                            maxWidth: .infinity,
+                            maxHeight: .infinity,
+                            alignment: .center
+                        )
+                        .background {
+                            coverBackground
+                                .ignoresSafeArea(edges: .all)
+                        }
+                }
+                .zIndex(1)
+                #elseif os(iOS) || os(visionOS)
+                stretchedCover {
+                    Color.clear
+                        .background {
+                            coverBackground
+                                .ignoresSafeArea(edges: .all)
+                        }
+                }
+                .zIndex(-2)
+
+                stretchedCover {
+                    cover
+                        .frame(
+                            maxWidth: .infinity,
+                            maxHeight: .infinity,
+                            alignment: .center
+                        )
+                }
+                .zIndex(isCoverInFront ? 1 : -1)
+                #else
+                stretchedCover {
+                    cover
+                        .frame(
+                            maxWidth: .infinity,
+                            maxHeight: .infinity,
+                            alignment: .center
+                        )
+                        .background {
+                            coverBackground
+                                .ignoresSafeArea(edges: .all)
+                        }
+                }
+                #endif
 
                 SwiftUI.List(selection: $selection) {
                     #if os(macOS)
@@ -82,6 +114,11 @@ public struct ListCoverLayout<
                     proxy.contentOffset.y + proxy.contentInsets.top
                 } action: { _, value in
                     scrollOffset = value
+                }
+                #endif
+                #if os(iOS) || os(visionOS)
+                .background {
+                    ListPanForwarder()
                 }
                 #endif
             }
@@ -129,6 +166,18 @@ public struct ListCoverLayout<
         background
             .environment(\.listLayoutStyle, listStyle)
     }
+
+    private func stretchedCover(@ViewBuilder content: () -> some View) -> some View {
+        content()
+            .frame(height: coverStretchHeight)
+            .offset(y: coverScrollOffset)
+    }
+
+    #if os(iOS) || os(visionOS)
+    private var isCoverInFront: Bool {
+        scrollOffset > -0.5 && scrollOffset < coverHeight
+    }
+    #endif
 
     private var coverStretchHeight: CGFloat {
         coverHeight + max(0, -scrollOffset)

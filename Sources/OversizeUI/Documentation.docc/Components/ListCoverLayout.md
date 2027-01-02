@@ -29,6 +29,9 @@ NavigationStack {
 }
 ```
 
+Buttons and other controls in the cover stay tappable, and a swipe that starts on the cover scrolls
+the list.
+
 ## Selection
 
 Not available on watchOS.
