@@ -15,8 +15,8 @@ struct SelectDemo: View {
     var body: some View {
         DemoScreen {
             DemoSectionView("Select") {
-                Select("Select", items, selection: $selection) { item, isSelected in
-                    Radio(item, isOn: isSelected)
+                Select("Select", items, selection: $selection) { item, _ in
+                    Text(item)
                 } selectionView: { selected in
                     Text(selected)
                 }

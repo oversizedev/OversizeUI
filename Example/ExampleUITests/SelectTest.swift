@@ -43,4 +43,14 @@ final class SelectTest: BaseTest {
         )
         wait(for: [expectation], timeout: 5)
     }
+
+    func testOptionRowsHaveMargins() {
+        let field: XCUIElement = app.buttons["selectField"].firstMatch
+        XCTAssertTrue(field.waitToAppear())
+        field.tap()
+
+        let option: XCUIElement = app.buttons.matching(NSPredicate(format: "label == %@", "Three")).firstMatch
+        XCTAssertTrue(option.waitToAppear())
+        XCTAssertGreaterThanOrEqual(option.frame.height, 44)
+    }
 }

@@ -106,6 +106,7 @@ public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View
                 }
             ), label: {
                 content(data[index], isSelected)
+                    .selectOptionMargins()
             })
         }
     }
