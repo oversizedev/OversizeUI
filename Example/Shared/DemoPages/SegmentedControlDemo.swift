@@ -16,7 +16,7 @@ struct SegmentedControlDemo: View {
     @State private var priority: Int?
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("SegmentedControl") {
             DemoSectionView("Default") {
                 SegmentedControl(items, selection: $selection) { item in
                     Text(item)

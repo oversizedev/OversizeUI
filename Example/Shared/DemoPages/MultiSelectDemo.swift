@@ -15,7 +15,7 @@ struct MultiSelectDemo: View {
     @State private var emptySelection: [String] = []
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("MultiSelect") {
             DemoSectionView("Multi select") {
                 MultiSelect("Languages", items, selection: $selection) { item, _ in
                     Text(item)
@@ -51,6 +51,7 @@ struct MultiSelectDemo: View {
                         }
                         .accessibilityIdentifier("pickerDetailsButton")
                     }
+                    .selectPickerCloseButton(.hidden)
                 }
                 .buttonStyle(.tertiary)
                 .accessibilityIdentifier("openPickerButton")

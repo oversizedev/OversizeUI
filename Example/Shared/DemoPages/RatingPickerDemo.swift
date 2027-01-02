@@ -10,7 +10,7 @@ struct RatingPickerDemo: View {
     @State private var rating: Int?
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("RatingPicker") {
             DemoSectionView("Rating") {
                 RatingPickerView("Rating", rating: $rating)
 

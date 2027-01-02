@@ -27,8 +27,9 @@ final class RowTest: BaseTest {
 
     func testClearButtonDoesNotRunTheRowAction() {
         let clear: XCUIElement = app.buttons["Clear"].firstMatch
+        clear.scrollIntoView(in: app)
         XCTAssertTrue(clear.waitToAppear())
-        clear.scrollIntoViewAndTap(in: app)
+        clear.tap()
 
         XCTAssertTrue(app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Cleared")).firstMatch.waitToAppear())

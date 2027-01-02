@@ -8,7 +8,7 @@ import SwiftUI
 
 struct BadgeDemo: View {
     var body: some View {
-        DemoScreen {
+        DemoScreen("Badge") {
             DemoSectionView("Colors") {
                 Badge { Text("Default") }
 

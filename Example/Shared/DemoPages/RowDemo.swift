@@ -11,14 +11,14 @@ struct RowDemo: View {
     @State private var filter = "Active"
 
     var body: some View {
-        DemoScreen {
-            DemoSectionView("Basic") {
+        DemoScreen("Row") {
+            DemoSectionView("Basic", style: .rows) {
                 Row("Title only")
 
                 Row("Title", subtitle: "With a supporting subtitle")
             }
 
-            DemoSectionView("Leading and trailing") {
+            DemoSectionView("Leading and trailing", style: .rows) {
                 Row("With leading icon") {
                     Icon(Image.Base.setting)
                 }
@@ -32,7 +32,7 @@ struct RowDemo: View {
                 }
             }
 
-            DemoSectionView("Leading size") {
+            DemoSectionView("Leading size", style: .rows) {
                 Row("Image", subtitle: "32 pt") {
                     Image.Base.calendar
                 }
@@ -44,7 +44,7 @@ struct RowDemo: View {
                 .rowLeadingSize(32)
             }
 
-            DemoSectionView("Clear button") {
+            DemoSectionView("Clear button", style: .rows) {
                 Row("Filter", subtitle: filter) {
                     filter = "Opened"
                 }
@@ -54,7 +54,7 @@ struct RowDemo: View {
                 .accessibilityIdentifier("clearableRow")
             }
 
-            DemoSectionView("Loading and premium") {
+            DemoSectionView("Loading and premium", style: .rows) {
                 Row("Loading")
                     .loading(true)
 
@@ -62,7 +62,7 @@ struct RowDemo: View {
                     .premium()
             }
 
-            DemoSectionView("Navigatable") {
+            DemoSectionView("Navigatable", style: .rows) {
                 Row("Tappable row", subtitle: "Shows a chevron") {}
                     .navigatable()
             }

@@ -13,7 +13,7 @@ struct GridSelectDemo: View {
     @State private var equalSelection = "Same"
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("GridSelect") {
             DemoSectionView("Default") {
                 GridSelect(items, selection: $defaultSelection) { item, _ in
                     VStack(spacing: .xxSmall) {

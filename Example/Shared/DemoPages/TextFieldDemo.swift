@@ -20,7 +20,7 @@ struct TextFieldDemo: View {
     @FocusState private var focusedField: Field?
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("TextField") {
             DemoSectionView("Default") {
                 InputField("Name", text: $name)
                     .focused($focusedField, equals: .name)

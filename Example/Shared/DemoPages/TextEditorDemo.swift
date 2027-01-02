@@ -15,7 +15,7 @@ struct TextEditorDemo: View {
     @State private var bottom = ""
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("TextEditor") {
             DemoSectionView("Default") {
                 TextEditor(text: $notes)
                     .textEditorPlaceholder("Notes", text: $notes)

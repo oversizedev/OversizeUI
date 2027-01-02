@@ -22,6 +22,8 @@ struct CoverLayoutDemo: View {
                 endPoint: .bottom
             )
         }
+        .listLayoutStyle(.insetGrouped)
+        .sectionTitlePosition(.outside)
     }
 }
 

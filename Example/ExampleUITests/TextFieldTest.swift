@@ -41,6 +41,7 @@ final class TextFieldTest: BaseTest {
 
     func testRevealsPassword() {
         let secureField: XCUIElement = app.secureTextFields["passwordField"].firstMatch
+        secureField.scrollIntoView(in: app)
         guard secureField.waitForExistence(timeout: 5) else {
             XCTFail("passwordField not found")
             return
@@ -53,8 +54,9 @@ final class TextFieldTest: BaseTest {
 
     func testKeepsFocusWhenThePasswordIsRevealed() {
         let secureField: XCUIElement = app.secureTextFields["passwordField"].firstMatch
+        secureField.scrollIntoView(in: app)
         XCTAssertTrue(secureField.waitToAppear())
-        secureField.scrollIntoViewAndTap(in: app)
+        secureField.tap()
         secureField.typeText("Secret")
 
         for title in ["Show password", "Hide password", "Show password"] {
@@ -71,8 +73,9 @@ final class TextFieldTest: BaseTest {
 
     func testKeepsThePasswordWhenItIsHiddenAgain() {
         let secureField: XCUIElement = app.secureTextFields["passwordField"].firstMatch
+        secureField.scrollIntoView(in: app)
         XCTAssertTrue(secureField.waitToAppear())
-        secureField.scrollIntoViewAndTap(in: app)
+        secureField.tap()
         secureField.typeText("Secret")
 
         app.buttons["Show password"].firstMatch.tap()

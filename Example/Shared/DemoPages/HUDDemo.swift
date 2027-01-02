@@ -12,7 +12,7 @@ struct HUDDemo: View {
     @State private var visibleSeconds = 0
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("HUD") {
             DemoSectionView("HUD") {
                 Button("Show HUD") {
                     isPresented = true

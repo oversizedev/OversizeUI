@@ -13,7 +13,7 @@ struct SelectDemo: View {
     @State private var selection = "One"
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("Select") {
             DemoSectionView("Select") {
                 Select("Select", items, selection: $selection) { item, _ in
                     Text(item)

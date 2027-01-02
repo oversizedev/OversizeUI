@@ -8,7 +8,7 @@ import SwiftUI
 
 struct AvatarDemo: View {
     var body: some View {
-        DemoScreen {
+        DemoScreen("Avatar") {
             #if os(iOS) || os(macOS) || os(watchOS)
             DemoSectionView("Sizes") {
                 HStack(spacing: .small) {

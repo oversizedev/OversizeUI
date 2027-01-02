@@ -11,7 +11,7 @@ struct PhoneFieldDemo: View {
     @State private var phone = ""
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("PhoneField") {
             DemoSectionView("Phone field") {
                 PhoneField("Phone", phone: $phone)
                     .fieldLabelPosition(.overInput)

@@ -11,8 +11,8 @@ struct CheckboxDemo: View {
     @State private var leading = false
 
     var body: some View {
-        DemoScreen {
-            DemoSectionView("Alignment") {
+        DemoScreen("Checkbox") {
+            DemoSectionView("Alignment", style: .rows) {
                 Checkbox("Trailing", isOn: $trailing)
                     .accessibilityIdentifier("trailingCheckbox")
 
@@ -20,13 +20,13 @@ struct CheckboxDemo: View {
                     .accessibilityIdentifier("leadingCheckbox")
             }
 
-            DemoSectionView("Custom label") {
+            DemoSectionView("Custom label", style: .rows) {
                 Checkbox(isOn: $trailing, label: {
                     Text("With a view builder label")
                 })
             }
 
-            DemoSectionView("Disabled") {
+            DemoSectionView("Disabled", style: .rows) {
                 Checkbox("Disabled on", isOn: .constant(true))
                     .disabled(true)
 

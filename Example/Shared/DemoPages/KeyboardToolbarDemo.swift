@@ -12,7 +12,7 @@ struct KeyboardToolbarDemo: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("KeyboardToolbar") {
             DemoSectionView("Keyboard toolbar") {
                 InputField("Message", text: $text)
                     .focused($isFocused)

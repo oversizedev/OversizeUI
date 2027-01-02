@@ -12,7 +12,7 @@ struct URLFieldDemo: View {
     @State private var url: URL?
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("URLField") {
             DemoSectionView("URL field") {
                 URLField("Website", url: $url, prompt: "https://example.com")
                     .fieldLabelPosition(.overInput)

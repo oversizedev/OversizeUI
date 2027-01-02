@@ -7,25 +7,6 @@ import OversizeUI
 import SwiftUI
 
 struct DemoScreen<Content: View>: View {
-    @ViewBuilder private let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: .medium) {
-                content
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.small)
-        }
-        .background(Color.backgroundSecondary.ignoresSafeArea())
-    }
-}
-
-struct DemoSectionView<Content: View>: View {
     private let title: String
     @ViewBuilder private let content: Content
 
@@ -35,28 +16,91 @@ struct DemoSectionView<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: .xSmall) {
-            Text(title)
-                .headline(.semibold)
-                .onSurfaceSecondary()
+        Layout(title) {
+            content
+        }
+        .listLayoutStyle(.insetGrouped)
+        .sectionTitlePosition(.outside)
+    }
+}
 
-            VStack(alignment: .leading, spacing: .xSmall) {
+enum DemoSectionStyle {
+    case content
+    case rows
+    case cards
+}
+
+struct DemoSectionView<Content: View>: View {
+    private let title: String
+    private let style: DemoSectionStyle
+    @ViewBuilder private let content: Content
+
+    init(_ title: String, style: DemoSectionStyle = .content, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.style = style
+        self.content = content()
+    }
+
+    var body: some View {
+        switch style {
+        case .content:
+            Section(title) {
+                stack
+                    .demoContentMargins()
+            }
+        case .rows:
+            Section(title) {
                 content
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.small)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color.surfacePrimary)
-            )
+        case .cards:
+            Section(title) {
+                stack
+                    .demoContentMargins()
+            }
+            .sectionBackgroundStyle(.plain)
         }
+    }
+
+    private var stack: some View {
+        VStack(alignment: .leading, spacing: .xSmall) {
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension View {
+    func demoContentMargins() -> some View {
+        modifier(DemoContentMarginsModifier())
+    }
+}
+
+private struct DemoContentMarginsModifier: ViewModifier {
+    @Environment(\.rowContentMargins) private var margins
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(margins)
     }
 }
 
 #Preview {
-    DemoScreen {
-        DemoSectionView("Section") {
-            Text("Content")
+    NavigationStack {
+        DemoScreen("Demo") {
+            DemoSectionView("Content") {
+                Text("Content")
+            }
+
+            DemoSectionView("Rows", style: .rows) {
+                Row("Row")
+            }
+
+            DemoSectionView("Cards", style: .cards) {
+                Surface {
+                    Text("Card")
+                }
+            }
         }
     }
 }

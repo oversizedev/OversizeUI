@@ -26,6 +26,8 @@ struct CalendarLayoutDemo: View {
         } day: { date in
             DefaultCalendarDayView(date: date, selection: $selection)
         }
+        .listLayoutStyle(.insetGrouped)
+        .sectionTitlePosition(.outside)
     }
 }
 

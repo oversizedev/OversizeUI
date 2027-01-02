@@ -47,7 +47,7 @@ struct IconsDemo: View {
     ]
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("Icons") {
             DemoSectionView("Sizes") {
                 HStack(spacing: .small) {
                     Icon(Image.Base.star)

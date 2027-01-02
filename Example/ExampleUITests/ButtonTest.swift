@@ -30,6 +30,7 @@ final class ButtonTest: BaseTest {
 
     func testKeepsTheLabelWhileLoading() {
         let button: XCUIElement = app.buttons["loadingButton"].firstMatch
+        button.scrollIntoView(in: app)
         XCTAssertTrue(button.waitToAppear())
         XCTAssertEqual(button.label, "Load")
         button.scrollIntoViewAndTap(in: app)
@@ -47,6 +48,7 @@ final class ButtonTest: BaseTest {
     }
 
     func testDisabledButtonsAreNotEnabled() {
+        app.buttons["Disabled primary"].firstMatch.scrollIntoView(in: app)
         XCTAssertTrue(app.buttons["Disabled primary"].firstMatch.waitToAppear())
         XCTAssertFalse(app.buttons["Disabled primary"].firstMatch.isEnabled)
     }

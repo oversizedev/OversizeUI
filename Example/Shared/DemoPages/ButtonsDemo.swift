@@ -10,7 +10,7 @@ struct ButtonsDemo: View {
     @State private var isLoading = false
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("Buttons") {
             DemoSectionView("Styles") {
                 Button("Primary") {}
                     .buttonStyle(.primary)

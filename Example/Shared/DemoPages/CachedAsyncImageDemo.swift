@@ -15,7 +15,7 @@ struct CachedAsyncImageDemo: View {
     private let brokenURL = URL(string: "data:text/plain,broken")
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("CachedAsyncImage") {
             DemoSectionView("Cached async image") {
                 CachedAsyncImage(url: url) { image in
                     image

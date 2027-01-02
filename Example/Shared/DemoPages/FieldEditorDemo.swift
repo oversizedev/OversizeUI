@@ -12,8 +12,8 @@ struct FieldEditorDemo: View {
     @State private var isPresented = false
 
     var body: some View {
-        DemoScreen {
-            DemoSectionView("Field editor") {
+        DemoScreen("FieldEditor") {
+            DemoSectionView("Field editor", style: .rows) {
                 Row("Name", subtitle: name)
                     .accessibilityIdentifier("nameRow")
 
@@ -23,6 +23,7 @@ struct FieldEditorDemo: View {
                 }
                 .buttonStyle(.tertiary)
                 .accessibilityIdentifier("editNameButton")
+                .demoContentMargins()
             }
         }
         .sheet(isPresented: $isPresented) {

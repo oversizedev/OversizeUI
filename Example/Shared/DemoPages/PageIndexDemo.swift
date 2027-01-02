@@ -12,7 +12,7 @@ struct PageIndexDemo: View {
     private let pageCount = 4
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("PageIndex") {
             DemoSectionView("Page index") {
                 PageIndexView(index, maxIndex: pageCount)
 

@@ -11,7 +11,7 @@ struct LoaderDemo: View {
     @State private var saveCount = 0
 
     var body: some View {
-        DemoScreen {
+        DemoScreen("Loader") {
             #if !os(watchOS)
             DemoSectionView("Spinner") {
                 LoaderOverlayView(isLoading: .constant(true))

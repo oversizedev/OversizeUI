@@ -62,6 +62,10 @@ package (Swift tools 6.1). Minimum platforms: iOS 18, macOS 15, tvOS 18, watchOS
   which opens the screen by its title from `Example/Shared/Demos.swift`.
 - New demo screens go in `Example/Shared/DemoPages/`, must be registered in `Demos.swift`, and need
   accessibility identifiers on interactive elements.
+- Demo screens use `DemoScreen("Title")` with `DemoSectionView` sections: `.content` (default) for
+  padded controls, `.rows` for `Row`-like components that bring their own margins, `.cards` for
+  components that draw their own surface. Layout and full-screen status demos use the component
+  they show as the root.
 
 ## Components and Documentation
 
