@@ -32,6 +32,8 @@ public struct SuccessView<C: View, A: View>: View {
         macOSContentView
         #else
         contenView
+            .scrollsWhenClipped()
+            .containerRelativeFrame([.horizontal, .vertical])
         #endif
     }
 
@@ -65,7 +67,6 @@ public struct SuccessView<C: View, A: View>: View {
             Spacer()
         }
         .paddingContent()
-        .containerRelativeFrame([.horizontal, .vertical])
     }
 
     private var macOSContentView: some View {
