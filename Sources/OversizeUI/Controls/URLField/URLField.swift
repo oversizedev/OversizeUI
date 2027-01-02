@@ -108,23 +108,28 @@ public struct URLField: View {
             return
         }
 
-        #if os(iOS)
-        if let validURL = URL(string: trimmed), UIApplication.shared.canOpenURL(validURL) {
-            isInvalid = false
-            url = validURL
-        } else {
-            isInvalid = true
-            url = nil
+        let validURL = Self.validURL(from: trimmed)
+        isInvalid = validURL == nil
+        url = validURL
+    }
+
+    static func validURL(from input: String) -> URL? {
+        guard !input.contains(where: \.isWhitespace) else { return nil }
+
+        let opaqueSchemes = ["mailto", "tel", "sms"]
+        if let components = URLComponents(string: input), let scheme = components.scheme?.lowercased(),
+           opaqueSchemes.contains(scheme)
+        {
+            return components.path.isEmpty ? nil : components.url
         }
-        #else
-        if let validURL = URL(string: trimmed) {
-            isInvalid = false
-            url = validURL
-        } else {
-            isInvalid = true
-            url = nil
-        }
-        #endif
+
+        let hasScheme = input.contains("://")
+        guard let components = URLComponents(string: hasScheme ? input : "https://" + input),
+              let host = components.host, !host.isEmpty
+        else { return nil }
+
+        guard hasScheme || (host.contains(".") && !host.hasPrefix(".") && !host.hasSuffix(".")) else { return nil }
+        return components.url
     }
 }
 

@@ -19,7 +19,10 @@ VStack {
 ## Phone, Price and URL
 
 ``PhoneField`` is iOS only, ``URLField`` is available on iOS and macOS. ``URLField`` checks the link
-when editing ends and shows its own error.
+when editing ends and shows its own error. A link needs a scheme and a host; an address without a
+scheme, such as `oversize.design`, gets `https://`. `mailto:`, `tel:` and `sms:` links are accepted too.
+
+``PriceField`` shows the currency symbol of the current locale.
 
 ```swift
 @State private var phone = ""

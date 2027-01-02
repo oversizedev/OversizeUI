@@ -65,8 +65,7 @@ public struct PriceField: View {
         self.currency = currency
         self.hidesZero = hidesZero
 
-        let allLocalCurrencies = Locale.availableIdentifiers.compactMap { Locale(identifier: $0) }
-        displaySymbol = allLocalCurrencies.first { $0.currency == currency }?.currencySymbol ?? currency.identifier
+        displaySymbol = Self.symbol(for: currency, locale: .current)
     }
 
     public var body: some View {
@@ -93,6 +92,7 @@ public struct PriceField: View {
                         .padding(.leading, .xSmall)
 
                     Text(displaySymbol)
+                        .foregroundStyle(value.isEmpty ? Color.onSurfaceTertiary : Color.onSurfacePrimary)
                         .fixedSize()
                         .onGeometryChange(for: CGFloat.self) { geometry in
                             geometry.size.width
@@ -118,6 +118,13 @@ public struct PriceField: View {
         .onChange(of: amount) {
             showAmount()
         }
+    }
+
+    static func symbol(for currency: Locale.Currency, locale: Locale) -> String {
+        if currency == locale.currency, let symbol = locale.currencySymbol {
+            return symbol
+        }
+        return (locale as NSLocale).displayName(forKey: .currencySymbol, value: currency.identifier) ?? currency.identifier
     }
 
     private var placeholder: String {
