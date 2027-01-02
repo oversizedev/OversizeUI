@@ -62,6 +62,26 @@ struct ListLayoutSectionView: View {
                     section.footer
                 }
             }
+            #elseif os(macOS)
+            if isHeaderOutside {
+                Section {
+                    section.content
+                } header: {
+                    section.header
+                } footer: {
+                    section.footer
+                }
+            } else {
+                Section {
+                    if isHeaderInside {
+                        section.header
+                            .listRowSeparator(.hidden)
+                    }
+                    section.content
+                } footer: {
+                    section.footer
+                }
+            }
             #else
             Section {
                 if isHeaderInside {

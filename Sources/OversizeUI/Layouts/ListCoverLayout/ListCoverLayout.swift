@@ -32,78 +32,21 @@ public struct ListCoverLayout<
         @ViewBuilder
         var list: some View {
             ZStack(alignment: .top) {
-                #if os(macOS)
-                stretchedCover {
-                    cover
-                        .frame(
-                            maxWidth: .infinity,
-                            maxHeight: .infinity,
-                            alignment: .center
-                        )
-                        .background {
-                            coverBackground
-                                .ignoresSafeArea(edges: .all)
-                        }
-                }
-                .zIndex(1)
-                #elseif os(iOS) || os(visionOS)
-                stretchedCover {
-                    Color.clear
-                        .background {
-                            coverBackground
-                                .ignoresSafeArea(edges: .all)
-                        }
-                }
-                .zIndex(-2)
-
-                stretchedCover {
-                    cover
-                        .frame(
-                            maxWidth: .infinity,
-                            maxHeight: .infinity,
-                            alignment: .center
-                        )
-                }
-                .zIndex(isCoverInFront ? 1 : -1)
-                #else
-                stretchedCover {
-                    cover
-                        .frame(
-                            maxWidth: .infinity,
-                            maxHeight: .infinity,
-                            alignment: .center
-                        )
-                        .background {
-                            coverBackground
-                                .ignoresSafeArea(edges: .all)
-                        }
-                }
-                #endif
-
-                SwiftUI.List(selection: $selection) {
-                    #if os(macOS)
-                    Color.clear
-                        .frame(height: spacerRowHeight)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .selectionDisabled()
-                        .background {
-                            ListScrollOffsetReader { offset in
-                                scrollOffset = offset
-                            }
-                        }
-                    #endif
-                    SwiftUI.Group(sections: content) { sections in
-                        SwiftUI.ForEach(sections) { section in
-                            ListLayoutSectionView(
-                                section: section,
-                                isSelectable: SelectionValue.self != Never.self
-                            )
-                        }
+                cover
+                    .zIndex(1)
+                    .frame(
+                        maxWidth: .infinity,
+                        maxHeight: .infinity,
+                        alignment: .center
+                    )
+                    .background {
+                        coverBackground
+                            .ignoresSafeArea(edges: .all)
                     }
-                    .environment(\.listLayoutStyle, listStyle)
-                }
+                    .frame(height: coverStretchHeight)
+                    .offset(y: coverScrollOffset)
+
+                sectionedList
                 .navigationTitle(title)
                 .environment(\.defaultMinListHeaderHeight, 40)
                 .environment(\.defaultMinListRowHeight, 56)
@@ -114,11 +57,6 @@ public struct ListCoverLayout<
                     proxy.contentOffset.y + proxy.contentInsets.top
                 } action: { _, value in
                     scrollOffset = value
-                }
-                #endif
-                #if os(iOS) || os(visionOS)
-                .background {
-                    ListPanForwarder()
                 }
                 #endif
             }
@@ -162,22 +100,48 @@ public struct ListCoverLayout<
         return styledList
     }
 
+    @ViewBuilder
+    private var sectionedList: some View {
+        #if os(macOS)
+        SwiftUI.Group(sections: content) { sections in
+            SwiftUI.List(selection: $selection) {
+                Color.clear
+                    .frame(height: spacerRowHeight)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .selectionDisabled()
+                    .background {
+                        ListScrollOffsetReader { offset in
+                            scrollOffset = offset
+                        }
+                    }
+                sectionViews(sections)
+            }
+        }
+        #else
+        SwiftUI.List(selection: $selection) {
+            SwiftUI.Group(sections: content) { sections in
+                sectionViews(sections)
+            }
+        }
+        #endif
+    }
+
+    private func sectionViews(_ sections: SectionCollection) -> some View {
+        SwiftUI.ForEach(sections) { section in
+            ListLayoutSectionView(
+                section: section,
+                isSelectable: SelectionValue.self != Never.self
+            )
+        }
+        .environment(\.listLayoutStyle, listStyle)
+    }
+
     private var backgroundView: some View {
         background
             .environment(\.listLayoutStyle, listStyle)
     }
-
-    private func stretchedCover(@ViewBuilder content: () -> some View) -> some View {
-        content()
-            .frame(height: coverStretchHeight)
-            .offset(y: coverScrollOffset)
-    }
-
-    #if os(iOS) || os(visionOS)
-    private var isCoverInFront: Bool {
-        scrollOffset > -0.5 && scrollOffset < coverHeight
-    }
-    #endif
 
     private var coverStretchHeight: CGFloat {
         coverHeight + max(0, -scrollOffset)
