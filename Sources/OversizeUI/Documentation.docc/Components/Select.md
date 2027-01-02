@@ -54,6 +54,18 @@ SelectPicker("Size", ["S", "M", "L"], selection: $size) { item, _ in
 }
 ```
 
+Both pickers show a close button, which suits a sheet. When you push a picker onto a
+`NavigationStack`, hide it, because the back button already closes the screen:
+
+```swift
+NavigationLink("Size") {
+    SelectPicker("Size", ["S", "M", "L"], selection: $size) { item, _ in
+        Text(item)
+    }
+    .selectPickerCloseButton(.hidden)
+}
+```
+
 ## See Also
 
 - ``GridSelect``

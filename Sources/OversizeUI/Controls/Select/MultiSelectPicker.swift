@@ -9,6 +9,7 @@ import SwiftUI
 public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View, ContentUnavailable: View>: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.multiSelectStyle) private var multiSelectStyle
+    @Environment(\.selectPickerCloseButton) private var closeButtonVisibility
     @Environment(\.theme) private var theme: ThemeSettings
     public typealias Data = [Element]
 
@@ -51,20 +52,22 @@ public struct MultiSelectPicker<Element: Equatable, Content: View, Actions: View
         }
         .listLayoutStyle(layoutStyle)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(
-                    Strings.close,
-                    systemImage: "xmark",
-                    role: .cancel,
-                    action: {
-                        dismiss()
-                    }
-                )
-                .labelStyle(.toolbar)
-                .buttonStyle(.toolbarSecondary)
-                #if !os(tvOS) && !os(watchOS)
-                .keyboardShortcut(.cancelAction)
-                #endif
+            if closeButtonVisibility != .hidden {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(
+                        Strings.close,
+                        systemImage: "xmark",
+                        role: .cancel,
+                        action: {
+                            dismiss()
+                        }
+                    )
+                    .labelStyle(.toolbar)
+                    .buttonStyle(.toolbarSecondary)
+                    #if !os(tvOS) && !os(watchOS)
+                    .keyboardShortcut(.cancelAction)
+                    #endif
+                }
             }
 
             ToolbarItem(placement: .confirmationAction) {
