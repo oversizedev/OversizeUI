@@ -48,8 +48,29 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
                 .scrollContentBackground(.hidden)
                 .accessibilityLabel(placeholder)
                 .animation(.easeIn(duration: 0.15), value: text)
+                #if os(iOS) || os(visionOS)
+                .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidChangeNotification)) { notification in
+                    guard let textView = notification.object as? UITextView else { return }
+                    revealCaret(in: textView)
+                }
+                #endif
         }
     }
+
+    #if os(iOS) || os(visionOS)
+    private func revealCaret(in textView: UITextView) {
+        guard isFocused, textView.isFirstResponder else { return }
+        Task {
+            do {
+                try await Task.sleep(for: .milliseconds(50))
+            } catch {
+                return
+            }
+            guard let position = textView.selectedTextRange?.end else { return }
+            textView.scrollIntoVisibleArea(textView.caretRect(for: position), margin: .medium)
+        }
+    }
+    #endif
 
     private var fieldRadius: CGFloat {
         #if os(macOS)
@@ -97,6 +118,19 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
         }
     }
 
+    private var defaultPlaceholderPadding: SwiftUI.EdgeInsets {
+        #if os(macOS)
+        return labelPadding
+        #else
+        return .init(
+            top: padding.top + 8,
+            leading: padding.leading + 5,
+            bottom: padding.bottom,
+            trailing: padding.trailing
+        )
+        #endif
+    }
+
     var labelPadding: SwiftUI.EdgeInsets {
         switch fieldPlaceholderPosition {
         case .default, .adjacent:
@@ -116,10 +150,14 @@ public struct TextEditorPlaceholderViewModifier: ViewModifier {
         case .default:
             if text.isEmpty {
                 Text(placeholder)
+                #if os(macOS)
                     .subheadline()
+                #else
+                    .headline(.medium)
+                #endif
                     .onSurfaceTertiary()
                     .opacity(0.7)
-                    .padding(labelPadding)
+                    .padding(defaultPlaceholderPadding)
             }
         case .adjacent:
             EmptyView()

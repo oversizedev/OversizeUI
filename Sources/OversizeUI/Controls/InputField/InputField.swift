@@ -11,6 +11,7 @@ public struct InputField<Leading: View, Trailing: View>: View {
     @Environment(\.isLoading) private var isLoading: Bool
     @FocusState private var focusedInput: FocusedInput?
     @State private var isRevealed = false
+    @State private var restoresSecureText = false
     @ScaledMetric(relativeTo: .headline) private var textScale: CGFloat = 1
 
     @Binding private var text: String
@@ -79,12 +80,52 @@ public struct InputField<Leading: View, Trailing: View>: View {
             }
             .animation(.easeIn(duration: 0.10), value: isLabelFloating)
             .task(id: isRevealed) {
-                if isFocused, focusedInput != currentInput {
-                    focusedInput = currentInput
-                }
+                await restoreFocus()
             }
+            #if os(iOS) || os(visionOS)
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { notification in
+                guard let textField = notification.object as? UITextField else { return }
+                restoreSecureText(in: textField)
+                revealContainer(of: textField)
+            }
+            #endif
         }
     }
+
+    private func restoreFocus() async {
+        guard isFocused, focusedInput != currentInput else { return }
+        focusedInput = currentInput
+        #if os(macOS)
+        do {
+            try await Task.sleep(for: .milliseconds(50))
+        } catch {
+            return
+        }
+        (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
+        #endif
+    }
+
+    #if os(iOS) || os(visionOS)
+    private func restoreSecureText(in textField: UITextField) {
+        guard restoresSecureText, textField.isSecureTextEntry, textField.text == text else { return }
+        restoresSecureText = false
+        let current = text
+        textField.text = ""
+        textField.insertText(current)
+    }
+
+    private func revealContainer(of textField: UITextField) {
+        Task {
+            do {
+                try await Task.sleep(for: .milliseconds(400))
+            } catch {
+                return
+            }
+            guard isFocused, textField.isFirstResponder else { return }
+            textField.scrollIntoVisibleArea(textField.bounds, margin: verticalPadding + .xSmall)
+        }
+    }
+    #endif
 
     @ViewBuilder
     private var styledInput: some View {
@@ -172,10 +213,12 @@ public struct InputField<Leading: View, Trailing: View>: View {
 
     private var revealButton: some View {
         Button {
+            restoresSecureText = isRevealed && isFocused && !text.isEmpty
             isRevealed.toggle()
         } label: {
             (isRevealed ? Image.Base.Eye.slash : Image.Base.eye)
                 .icon(.onSurfaceSecondary)
+                .contentShape(Rectangle().inset(by: -.xSmall))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isRevealed ? Strings.hidePassword : Strings.showPassword)

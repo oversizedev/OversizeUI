@@ -36,7 +36,7 @@ struct FieldButtonLabel<Value: View, Accessory: View>: View {
                         content
                     }
             } else {
-                Text(label)
+                placeholder
             }
 
             Spacer()
@@ -56,17 +56,22 @@ struct FieldButtonLabel<Value: View, Accessory: View>: View {
                 if hasValue {
                     value
                 } else {
-                    Text(label)
+                    placeholder
                 }
             }
             .opacity(hasValue ? 1 : 0)
             .accessibilityHidden(!hasValue)
 
             if !hasValue {
-                Text(label)
+                placeholder
             }
         }
         .padding(.vertical, -6)
+    }
+
+    private var placeholder: some View {
+        Text(label)
+            .onSurfaceTertiary()
     }
 }
 

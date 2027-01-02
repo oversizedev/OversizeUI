@@ -69,6 +69,23 @@ final class TextFieldTest: BaseTest {
         XCTAssertEqual(field.value as? String, "Secret99")
     }
 
+    func testKeepsThePasswordWhenItIsHiddenAgain() {
+        let secureField: XCUIElement = app.secureTextFields["passwordField"].firstMatch
+        XCTAssertTrue(secureField.waitToAppear())
+        secureField.scrollIntoViewAndTap(in: app)
+        secureField.typeText("Secret")
+
+        app.buttons["Show password"].firstMatch.tap()
+        app.buttons["Hide password"].firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitToAppear())
+        app.typeText("99")
+        app.buttons["Show password"].firstMatch.tap()
+
+        let field: XCUIElement = app.textFields["passwordField"].firstMatch
+        XCTAssertTrue(field.waitToAppear())
+        XCTAssertEqual(field.value as? String, "Secret99")
+    }
+
     func testHelperSwitchesToError() {
         let toggle: XCUIElement = app.buttons["toggleHelperButton"].firstMatch
         guard toggle.waitForExistence(timeout: 5) else {
