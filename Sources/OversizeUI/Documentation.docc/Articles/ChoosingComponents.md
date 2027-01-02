@@ -137,6 +137,20 @@ Spacing comes from ``Space``, text from ``Typography`` modifiers, icons from `Im
 repository has a ready SwiftLint configuration, `Templates/oversizeui.swiftlint.yml`, that reports
 numbers in `padding` and `spacing`, system font sizes and SF Symbols, and names the replacement.
 
+## Pushed Pickers
+
+``SelectPicker`` and ``MultiSelectPicker`` show a close button for sheets. Hide it when you push
+one with a `NavigationLink`:
+
+```swift
+NavigationLink("Size") {
+    SelectPicker("Size", ["S", "M", "L"], selection: $size) { item, _ in
+        Text(item)
+    }
+    .selectPickerCloseButton(.hidden)
+}
+```
+
 ## See Also
 
 - <doc:BestPractices>

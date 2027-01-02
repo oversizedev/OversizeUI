@@ -123,7 +123,7 @@ public struct URLField: View {
             return components.path.isEmpty ? nil : components.url
         }
 
-        let hasScheme = input.contains("://")
+        let hasScheme = input.range(of: "^[A-Za-z][A-Za-z0-9+.-]*://", options: .regularExpression) != nil
         guard let components = URLComponents(string: hasScheme ? input : "https://" + input),
               let host = components.host, !host.isEmpty
         else { return nil }

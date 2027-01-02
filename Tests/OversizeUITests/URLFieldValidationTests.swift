@@ -14,6 +14,7 @@ struct URLFieldValidationTests {
         ("oversize.design", "https://oversize.design"),
         ("oversize.design/path?page=1", "https://oversize.design/path?page=1"),
         ("myapp://open", "myapp://open"),
+        ("oversize.design/redirect?to=https://example.org", "https://oversize.design/redirect?to=https://example.org"),
         ("mailto:mail@oversize.design", "mailto:mail@oversize.design"),
     ])
     func acceptsAddresses(input: String, expected: String) {

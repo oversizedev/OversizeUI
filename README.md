@@ -402,6 +402,8 @@ To check an app for literal spacing, font sizes and SF Symbols, copy the rules f
 | Containers | `Surface`, `MaterialSurface` (iOS), `Background`, `Separator`, `TextBox` |
 | Media | `Icon`, `CachedAsyncImage`, `Avatar`, `Badge`, `PremiumLabel`, `PageIndexView` |
 | Scrolling | `ScrollViewWithOffsetTracking`, `ScrollViewHeader` |
+
+Pickers pushed onto a `NavigationStack` hide their close button with `.selectPickerCloseButton(.hidden)`.
 | Stacks | `LeadingVStack`, `CenterVStack`, `TrailingVStack` and their lazy variants |
 | Shapes | `AnyShape`, `RoundedRectangleCorner`, `ScrollArrow` |
 

@@ -28,4 +28,16 @@ struct CalendarLayoutIntervalTests {
 
         #expect(DateInterval(start: start, end: end).containsDay(date, calendar: calendar) == isContained)
     }
+
+    @Test
+    func keepsTheSelectedDateInsideTheInterval() throws {
+        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 7, day: 2, hour: 18)))
+        let end = try #require(calendar.date(from: DateComponents(year: 2026, month: 7, day: 20, hour: 9)))
+        let firstDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 7, day: 2)))
+        let middleDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 7, day: 10)))
+        let interval = DateInterval(start: start, end: end)
+
+        #expect(interval.clamped(firstDay) == start)
+        #expect(interval.clamped(middleDay) == middleDay)
+    }
 }

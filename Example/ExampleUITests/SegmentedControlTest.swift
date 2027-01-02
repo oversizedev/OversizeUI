@@ -46,14 +46,15 @@ final class SegmentedControlTest: BaseTest {
         let segments = app.buttons.matching(NSPredicate(format: "label == %@", "At the end of the month"))
         let segment: XCUIElement = segments.element(boundBy: 1)
         segment.scrollIntoView(in: app)
-        let window = app.windows.firstMatch.frame
+        let scrollViews = app.scrollViews.containing(.button, identifier: "At the end of the month")
+        let visibleArea = scrollViews.element(boundBy: scrollViews.count - 1).frame
         app.buttons.matching(NSPredicate(format: "label == %@", "Once in two weeks")).element(boundBy: 1).tap()
-        XCTAssertGreaterThan(segment.frame.maxX, window.maxX)
+        XCTAssertGreaterThan(segment.frame.maxX, visibleArea.maxX)
 
         segments.element(boundBy: 0).tap()
 
         let expectation = expectation(
-            for: NSPredicate { _, _ in segment.frame.maxX <= window.maxX },
+            for: NSPredicate { _, _ in segment.frame.maxX <= visibleArea.maxX + 1 },
             evaluatedWith: segment
         )
         wait(for: [expectation], timeout: 5)
