@@ -91,7 +91,7 @@ public struct Row<LeadingLabel: View, TrailingLabel: View>: View {
 
             if isLoading {
                 ProgressView()
-                    .padding(.trailing, .xSmall)
+                    .padding(.leading, .xxSmall)
                     #if os(macOS)
                     .controlSize(.small)
                     #endif

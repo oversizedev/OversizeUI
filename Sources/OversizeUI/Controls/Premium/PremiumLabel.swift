@@ -10,6 +10,8 @@ public enum PremiumLabelSize {
 }
 
 public struct PremiumLabel: View {
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+
     private let image: Image?
     private let text: String
     private let size: PremiumLabelSize
@@ -36,7 +38,7 @@ public struct PremiumLabel: View {
                         .foregroundColor(isMonochrome ? Color(red: 0.718, green: 0.325, blue: 0.459) : .onPrimary)
                 }
                 Text(text)
-                    .font(.system(size: fontSize, weight: .heavy))
+                    .font(.system(size: fontSize * textScale, weight: .heavy))
                     .foregroundColor(isMonochrome ? Color(red: 0.718, green: 0.325, blue: 0.459) : .onPrimary)
             }
             .padding(.leading, leadingPadding)
