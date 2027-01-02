@@ -29,8 +29,30 @@ NavigationStack {
 }
 ```
 
-Buttons and other controls in the cover stay tappable, and a swipe that starts on the cover scrolls
-the list.
+## Navigation Title
+
+The cover is drawn above the `List`, so that buttons and other controls inside it stay tappable.
+Use an inline navigation title:
+
+```swift
+ListCoverLayout("Playlist") {
+    ListSection("Tracks") {
+        ForEach(tracks) { track in
+            ListRow(track.title)
+        }
+    }
+} cover: {
+    Image("playlist-art")
+        .resizable()
+        .scaledToFill()
+}
+.toolbarTitleDisplayMode(.inline)
+```
+
+- Do not use `.large` or `.inlineLarge`, and do not rely on the automatic mode on a pushed screen:
+  the cover hides a large title until the list is scrolled.
+- A swipe that starts on the cover does not scroll the list, so keep the cover short enough to leave
+  room for rows.
 
 ## Selection
 
